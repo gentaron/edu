@@ -69,7 +69,13 @@ describe("character identity graph", () => {
       "C084": "JanVolsche.png",
       "C159": "Alfer.png",
       "C087": "TomRezzia.png",
-      "C092": "YuiMari.png"
+      "C092": "YuiMari.png",
+      "C187": "C187ChenMingche.png",
+      "C188": "C188XuRuoheng.png",
+      "C189": "C189ShenYuwei.png",
+      "C190": "C190TangZiyu.png",
+      "C191": "C191ZhouJingxing.png",
+      "C192": "C192LiangQingyao.png"
     }
     const urls = Object.entries(expected).map(([id, filename]) => {
       expect(roster.some(p => p.id === id)).toBe(true)
