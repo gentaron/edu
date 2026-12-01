@@ -129,9 +129,30 @@ export const stateOf = (cid: string): State | undefined => {
   return i === undefined ? undefined : currentStates().current[i]
 }
 export const person = (cid: string) => personById.get(cid)
+/** Existing canonical PNGs matched to unique EDUText identities. */
+const registryPortraits: Readonly<Record<string, string>> = {
+  "C049": "ArifAlFatima.png",
+  "C107": "ArthurGrimm.png",
+  "C139": "ElanaCeles.png",
+  "C016": "GeorgZima.png",
+  "C086": "GuaradoBray.png",
+  "C048": "HansSturm.png",
+  "C045": "JakeGartner.png",
+  "C081": "JunShirota.png",
+  "C019": "LeahCarter.png",
+  "C122": "LianaSolis.png",
+  "C111": "NathanCorind.png",
+  "C047": "SerenaValeria.png",
+  "C077": "ShinjiAkatsu.png",
+  "C083": "TelkinsWhiteberg.png",
+  "C046": "VictorVonAugusta.png",
+  "C080": "ZenYazaki.png"
+}
+const portraitBase = "https://raw.githubusercontent.com/gentaron/image/main/"
 export const portraitFor = (cid: string): Portrait => {
   const fallback = portraitPath(cid)
-  const image = entryById.get(pageOf(cid))?.image
+  const filename = registryPortraits[cid]
+  const image = entryById.get(pageOf(cid))?.image || (filename ? portraitBase + filename : undefined)
   return { src: image || fallback, fallback, generated: !image }
 }
 export const portraitPresentation = (cid: string): Presentation => {

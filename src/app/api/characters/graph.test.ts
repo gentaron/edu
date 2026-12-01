@@ -36,6 +36,35 @@ describe("character identity graph", () => {
     expect(presentationFor("Transgender woman")).toBe("feminine")
     expect(presentationFor("Pansexual")).toBe("unspecified")
   })
+  it("resolves verified existing portraits by stable identity without changing fallbacks", () => {
+    const expected = {
+      "C049": "ArifAlFatima.png",
+      "C107": "ArthurGrimm.png",
+      "C139": "ElanaCeles.png",
+      "C016": "GeorgZima.png",
+      "C086": "GuaradoBray.png",
+      "C048": "HansSturm.png",
+      "C045": "JakeGartner.png",
+      "C081": "JunShirota.png",
+      "C019": "LeahCarter.png",
+      "C122": "LianaSolis.png",
+      "C111": "NathanCorind.png",
+      "C047": "SerenaValeria.png",
+      "C077": "ShinjiAkatsu.png",
+      "C083": "TelkinsWhiteberg.png",
+      "C046": "VictorVonAugusta.png",
+      "C080": "ZenYazaki.png"
+    }
+    const urls = Object.entries(expected).map(([id, filename]) => {
+      expect(roster.some(p => p.id === id)).toBe(true)
+      const p = portraitFor(id)
+      expect(p.src).toBe("https://raw.githubusercontent.com/gentaron/image/main/" + filename)
+      expect(p.generated).toBe(false)
+      expect(p.fallback.endsWith(".svg")).toBe(true)
+      return p.src
+    })
+    expect(new Set(urls).size).toBe(urls.length)
+  })
   it("links every Wiki character whose name matches an edutext alias", () => {
     const alias = new Map<string, Set<string>>()
     for (const [cid, p] of Object.entries(identity.people)) for (const a of p.aliases) alias.set(norm(a), (alias.get(norm(a)) ?? new Set()).add(cid))
