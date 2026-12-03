@@ -1,39 +1,60 @@
 "use client"
 
-import { useState, useEffect, useCallback, createContext, useContext, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react"
 import type { Lang } from "./lang"
 
-/* ═══════════════════════════════════════════
-   LangContext — global language state
-   All components share the same Lang via Context,
-   so toggling in the nav bar updates every page instantly.
-   ═══════════════════════════════════════════ */
+const storageKey = "edu-lang"
+const listeners = new Set<() => void>()
+let memoryLang: Lang = "ja"
 
-const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
+const LangContext = createContext<{ lang: Lang; setLang: (lang: Lang) => void }>({
   lang: "ja",
   setLang: () => {},
 })
 
+function getServerLang(): Lang {
+  return "ja"
+}
+
+function getSavedLang(): Lang {
+  try {
+    const saved = window.localStorage.getItem(storageKey)
+    return saved === "en" || saved === "ja" ? saved : memoryLang
+  } catch {
+    return memoryLang
+  }
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+
+  function onStorage(event: StorageEvent) {
+    if (event.key === storageKey || event.key === null) listener()
+  }
+
+  window.addEventListener("storage", onStorage)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener("storage", onStorage)
+  }
+}
+
+function setLang(lang: Lang) {
+  memoryLang = lang
+  try {
+    window.localStorage.setItem(storageKey, lang)
+  } catch {
+    // Language switching still works for the current session.
+  }
+  listeners.forEach((listener) => listener())
+}
+
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("edu-lang") as Lang | null
-      if (saved === "en" || saved === "ja") {
-        return saved
-      }
-    }
-    return "ja"
-  })
+  const lang = useSyncExternalStore(subscribe, getSavedLang, getServerLang)
 
   useEffect(() => {
-    localStorage.setItem("edu-lang", lang)
-    // Update <html lang> attribute to match
-    document.documentElement.lang = lang === "en" ? "en" : "ja"
+    document.documentElement.lang = lang
   }, [lang])
-
-  const setLang = useCallback((l: Lang) => {
-    setLangState(l)
-  }, [])
 
   return <LangContext.Provider value={{ lang, setLang }}>{children}</LangContext.Provider>
 }

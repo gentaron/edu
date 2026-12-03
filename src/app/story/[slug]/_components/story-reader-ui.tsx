@@ -17,6 +17,7 @@ import {
 import {
   type StoryMeta,
   type ChapterMeta,
+  type EduTextDocument,
   ENTRY_IMAGE_MAP,
   getStoryTitle,
 } from "@/domains/stories/stories.meta"
@@ -31,7 +32,8 @@ export type StoryReaderUIProps = {
   story: StoryMeta
   paragraphsJa: string[]
   paragraphsEn: string[]
-  fetchFailed: boolean
+  guide: readonly [string, string] | undefined
+  sourceBase: string
   chapter: ChapterMeta | undefined
   chapterStories: StoryMeta[]
   storyIndex: number
@@ -45,7 +47,8 @@ export function StoryReaderUI({
   story,
   paragraphsJa,
   paragraphsEn,
-  fetchFailed,
+  guide,
+  sourceBase,
   chapter,
   chapterStories,
   storyIndex,
@@ -56,6 +59,7 @@ export function StoryReaderUI({
   const { lang } = useLang()
 
   const paragraphs = lang === "ja" ? paragraphsJa : paragraphsEn
+  const sourceFile = (lang === "en") === story.isEnSource ? story.fileName : story.fileNameAlt
 
   /* Detect section breaks for chapter-like structure */
   const sections = useMemo(() => {
@@ -65,14 +69,15 @@ export function StoryReaderUI({
       index: number
     }> = []
     for (const [i, p] of paragraphs.entries()) {
-      if (isSceneBreak(p)) {
+      if (isSceneBreak(p) && /^[═─━=*#＊\s]+$/u.test(p)) {
         result.push({ type: "scene", content: p, index: i })
-      } else if (
-        isChapterHeading(p) &&
-        i > 0 &&
-        !!paragraphs[i - 1] &&
-        isSceneBreak(paragraphs[i - 1]!)
-      ) {
+      } else if (/^#{1,6}\s|^\*\*.+\*\*$/u.test(p.trim())) {
+        result.push({
+          type: "heading",
+          content: p.trim().replace(/^#{1,6}\s+|^\*\*|\*\*$/gu, ""),
+          index: i,
+        })
+      } else if (isChapterHeading(p) && i > 0 && isSceneBreak(paragraphs[i - 1]!)) {
         result.push({ type: "heading", content: p, index: i })
       } else {
         result.push({ type: "paragraph", content: p, index: i })
@@ -94,24 +99,32 @@ export function StoryReaderUI({
       <ReadingProgress />
 
       {/* Top Nav */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-edu-bg/90 backdrop-blur-sm border-b border-edu-border">
+      <nav
+        aria-label={tl("作品内ナビゲーション", "Story navigation", lang)}
+        className="bg-edu-bg border-b border-edu-border"
+      >
         <div className="max-w-[680px] mx-auto px-6">
           <div className="flex items-center justify-between h-14 gap-3">
             {/* Left: breadcrumb */}
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <Link
                 href="/story"
-                className="flex items-center gap-2 text-white/30 hover:text-white/60 transition-colors shrink-0"
+                aria-label={tl("物語一覧", "Story archive", lang)}
+                className="flex items-center gap-2 text-edu-text-dim hover:text-edu-text transition-colors shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span className="text-[11px] hidden sm:inline tracking-wider uppercase">Story</span>
+                <span className="text-xs hidden sm:inline">
+                  {tl("物語一覧", "Story archive", lang)}
+                </span>
               </Link>
               <span className="text-white/10">/</span>
               <div className="flex items-center gap-1.5 min-w-0">
                 {chapter && (
-                  <span className="text-[10px] text-white/25 shrink-0">{toRoman(chapter.id)}</span>
+                  <span className="text-[10px] text-edu-text-dim shrink-0">
+                    {toRoman(chapter.id)}
+                  </span>
                 )}
-                <span className="text-[11px] text-white/30 truncate">
+                <span className="text-[11px] text-edu-text-dim truncate">
                   {chapter ? tl(chapter.titleJa, chapter.titleEn, lang) : ""}
                 </span>
               </div>
@@ -122,7 +135,7 @@ export function StoryReaderUI({
               {prev && (
                 <Link
                   href={`/story/${prev.slug}`}
-                  className="w-7 h-7 rounded-full bg-white/5 border border-white/8 flex items-center justify-center text-white/30 hover:text-white/60 hover:border-white/15 transition-all duration-300"
+                  className="w-7 h-7 rounded-full bg-white/5 border border-white/8 flex items-center justify-center text-edu-text-dim hover:text-white/60 hover:border-white/15 transition-all duration-300"
                   title={prev.title}
                 >
                   <ChevronLeft className="w-3 h-3" />
@@ -131,7 +144,7 @@ export function StoryReaderUI({
               {next && (
                 <Link
                   href={`/story/${next.slug}`}
-                  className="w-7 h-7 rounded-full bg-white/5 border border-white/8 flex items-center justify-center text-white/30 hover:text-white/60 hover:border-white/15 transition-all duration-300"
+                  className="w-7 h-7 rounded-full bg-white/5 border border-white/8 flex items-center justify-center text-edu-text-dim hover:text-white/60 hover:border-white/15 transition-all duration-300"
                   title={next.title}
                 >
                   <ChevronRight className="w-3 h-3" />
@@ -142,26 +155,26 @@ export function StoryReaderUI({
         </div>
       </nav>
 
-      <main className="pt-28 pb-24 px-6">
+      <div className="pt-10 sm:pt-14 pb-24 px-4 sm:px-6">
         <div className="max-w-[680px] mx-auto">
           {/* Chapter Indicator */}
           {chapter && (
-            <div className="mb-10 flex items-center gap-3">
+            <div className="mb-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/story"
-                className="inline-flex items-center gap-2 text-[10px] font-medium text-white/25 bg-white/3 border border-white/6 rounded-full px-4 py-1.5 hover:text-white/50 hover:border-white/12 transition-all duration-300 tracking-wider uppercase"
+                className="inline-flex items-center gap-2 text-[10px] font-medium text-edu-text-dim bg-white/3 border border-white/6 rounded-full px-4 py-1.5 hover:text-white/50 hover:border-white/12 transition-all duration-300 tracking-wider uppercase"
               >
                 <Library className="w-3 h-3" />
                 {chapterLabel}
               </Link>
-              <span className="text-[10px] text-white/20 tabular-nums">
+              <span className="text-[10px] text-edu-text-dim tabular-nums">
                 {storyIndex + 1} / {chapterStories.length}
               </span>
             </div>
           )}
 
           {/* Story Header */}
-          <header className="mb-16">
+          <header className="mb-10">
             {chapter && (
               <div
                 className={`h-px w-12 mb-8 bg-gradient-to-r ${chapter.color} opacity-40 rounded-full`}
@@ -174,8 +187,8 @@ export function StoryReaderUI({
 
             {story.era && (
               <div className="flex items-center gap-2 mb-6">
-                <Clock className="w-3 h-3 text-white/20" />
-                <span className="text-[11px] text-white/25 tracking-wider">{story.era}</span>
+                <Clock className="w-3 h-3 text-edu-text-dim" />
+                <span className="text-[11px] text-edu-text-dim tracking-wider">{story.era}</span>
               </div>
             )}
 
@@ -185,19 +198,19 @@ export function StoryReaderUI({
                 <Link
                   key={entry.id}
                   href={`/wiki/${encodeURIComponent(entry.id)}`}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 text-[11px] font-medium rounded-full border border-white/6 bg-white/3 text-white/40 hover:text-white/60 hover:border-white/12 transition-all duration-300"
+                  className="inline-flex items-center gap-2 px-3 py-1.5 text-[11px] font-medium rounded-full border border-white/6 bg-white/3 text-edu-text-dim hover:text-white/60 hover:border-white/12 transition-all duration-300"
                 >
                   <div className="w-5 h-5 rounded-full overflow-hidden border border-white/8 bg-white/5 flex items-center justify-center shrink-0">
                     {ENTRY_IMAGE_MAP[entry.name] ? (
                       <Image
                         src={ENTRY_IMAGE_MAP[entry.name]!}
-                        alt={entry.name}
+                        alt=""
                         width={20}
                         height={20}
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <Users className="w-2.5 h-2.5 text-white/20" />
+                      <Users className="w-2.5 h-2.5 text-edu-text-dim" />
                     )}
                   </div>
                   {entry.name}
@@ -215,14 +228,30 @@ export function StoryReaderUI({
 
           {/* Story Body */}
           <article className="novel-prose">
-            {fetchFailed ? (
-              <p className="text-sm text-white/30 text-center py-16">
-                {tl(
-                  "この作品は現在読み込みできません。後ほど再度お試しください。",
-                  "This story is currently unavailable. Please try again later.",
-                  lang
+            {paragraphs.length === 0 ? (
+              <section className="rounded-xl border border-edu-border bg-edu-surface p-5 sm:p-7">
+                <h2 className="text-xl font-medium text-edu-text">
+                  {tl("作品ガイド", "Story guide", lang)}
+                </h2>
+                {guide && (
+                  <p className="mt-4 text-base leading-8 text-edu-text">
+                    {tl(guide[0], guide[1], lang)}
+                  </p>
                 )}
-              </p>
+                <p className="mt-5 text-sm leading-6 text-edu-text-dim">
+                  {tl(
+                    "この言語の原文は、EDU Textの閲覧権限がある場合に開けます。",
+                    "The original in this language is available to readers with EDU Text access.",
+                    lang
+                  )}
+                </p>
+                <a
+                  className="mt-2 inline-block text-sm text-edu-accent underline underline-offset-4"
+                  href={sourceBase + encodeURIComponent(sourceFile)}
+                >
+                  {tl("EDU Textで原文を開く", "Open the original in EDU Text", lang)}
+                </a>
+              </section>
             ) : (
               sections.map((section) => {
                 if (section.type === "scene") {
@@ -280,8 +309,8 @@ export function StoryReaderUI({
                   className="flex-1 group p-5 rounded-xl border border-white/5 bg-white/2 hover:bg-white/4 hover:border-white/10 transition-all duration-300"
                 >
                   <div className="flex items-center gap-2 mb-2">
-                    <ArrowLeft className="w-3 h-3 text-white/20 group-hover:text-white/50 transition-colors" />
-                    <span className="text-[10px] text-white/20 uppercase tracking-[0.15em]">
+                    <ArrowLeft className="w-3 h-3 text-edu-text-dim group-hover:text-white/50 transition-colors" />
+                    <span className="text-[10px] text-edu-text-dim uppercase tracking-[0.15em]">
                       {tl("前の作品", "Previous", lang)}
                     </span>
                   </div>
@@ -299,10 +328,10 @@ export function StoryReaderUI({
                   className="flex-1 group p-5 rounded-xl border border-white/5 bg-white/2 hover:bg-white/4 hover:border-white/10 transition-all duration-300 text-right"
                 >
                   <div className="flex items-center justify-end gap-2 mb-2">
-                    <span className="text-[10px] text-white/20 uppercase tracking-[0.15em]">
+                    <span className="text-[10px] text-edu-text-dim uppercase tracking-[0.15em]">
                       {tl("次の作品", "Next", lang)}
                     </span>
-                    <ArrowRight className="w-3 h-3 text-white/20 group-hover:text-white/50 transition-colors" />
+                    <ArrowRight className="w-3 h-3 text-edu-text-dim group-hover:text-white/50 transition-colors" />
                   </div>
                   <p className="text-xs font-light text-white/50 group-hover:text-white/70 transition-colors line-clamp-2 leading-relaxed">
                     {getStoryTitle(next, lang)}
@@ -318,7 +347,7 @@ export function StoryReaderUI({
           <div className="mt-12 text-center">
             <Link
               href="/story"
-              className="inline-flex items-center gap-2 text-[11px] text-white/20 hover:text-white/40 transition-colors tracking-wider uppercase"
+              className="inline-flex items-center gap-2 text-[11px] text-edu-text-dim hover:text-edu-text-dim transition-colors tracking-wider uppercase"
             >
               <ArrowLeft className="w-3 h-3" />
               {tl("Story Archive に戻る", "Back to Story Archive", lang)}
@@ -328,7 +357,7 @@ export function StoryReaderUI({
                 <span className="text-white/8 mx-3">|</span>
                 <Link
                   href={`/wiki/${encodeURIComponent(relatedEntries[0]!.id)}`}
-                  className="inline-flex items-center gap-1.5 text-[11px] text-white/15 hover:text-white/35 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-edu-text-dim hover:text-white/35 transition-colors"
                 >
                   {tl(
                     `「${relatedEntries[0]!.name}」のWiki`,
@@ -340,18 +369,18 @@ export function StoryReaderUI({
             )}
           </div>
         </div>
-      </main>
+      </div>
 
       {/* Footer */}
       <footer className="relative border-t border-white/5 py-10 px-6">
         <div className="max-w-[680px] mx-auto text-center space-y-3">
           <div className="w-12 h-px mx-auto bg-gradient-to-r from-transparent via-white/8 to-transparent" />
-          <p className="text-[10px] text-white/15 tracking-[0.15em] uppercase">
+          <p className="text-[10px] text-edu-text-dim tracking-[0.15em] uppercase">
             EDU Stories — Eternal Dominion Universe
           </p>
           <Link
             href="/story"
-            className="inline-flex items-center gap-1.5 text-[10px] text-white/15 hover:text-white/30 transition-colors tracking-wider uppercase"
+            className="inline-flex items-center gap-1.5 text-[10px] text-edu-text-dim hover:text-edu-text-dim transition-colors tracking-wider uppercase"
           >
             <ArrowLeft className="w-2.5 h-2.5" />
             {tl("Story Archive に戻る", "Back to Story Archive", lang)}
@@ -359,5 +388,57 @@ export function StoryReaderUI({
         </div>
       </footer>
     </div>
+  )
+}
+
+export function ReferenceReader({
+  document,
+  text,
+}: {
+  document: EduTextDocument
+  text: Readonly<Record<Lang, string>>
+}) {
+  const { lang } = useLang()
+  const sections = text[lang].trim().split(/\r?\n\s*\r?\n/u)
+
+  return (
+    <article className="mx-auto max-w-4xl px-4 pt-8 pb-20 sm:px-8">
+      <Link
+        href="/story#edutext"
+        className="inline-flex items-center gap-2 text-sm text-edu-accent hover:underline"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {tl("原典資料一覧", "EDU Text library", lang)}
+      </Link>
+      <header className="mt-8 mb-8 border-b border-edu-border pb-6">
+        {document.era && <p className="mb-2 text-sm text-edu-accent">{document.era}</p>}
+        <h1 className="text-3xl font-semibold leading-tight text-edu-text sm:text-5xl">
+          {tl(document.ja, document.en, lang)}
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-edu-text-dim">
+          {tl(document.descriptionJa, document.descriptionEn, lang)}
+        </p>
+      </header>
+      <div className="space-y-6 text-base leading-8 text-edu-text">
+        {sections.map((section, index) => {
+          const lines = section.split(/\r?\n/u).filter((line) => !/^[═─━=\s]+$/u.test(line))
+          if (lines.length === 0) return null
+          const hasTable = lines.some((line) => (line.match(/[|│]/gu)?.length ?? 0) >= 2)
+          return hasTable ? (
+            <pre
+              key={index}
+              tabIndex={0}
+              className="max-w-full overflow-x-auto rounded-lg border border-edu-border bg-edu-surface p-4 text-sm leading-7"
+            >
+              {lines.join("\n")}
+            </pre>
+          ) : (
+            <p key={index} className="whitespace-pre-line wrap-break-word">
+              {lines.join("\n")}
+            </p>
+          )
+        })}
+      </div>
+    </article>
   )
 }
