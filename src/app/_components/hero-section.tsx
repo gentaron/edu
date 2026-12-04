@@ -18,8 +18,8 @@ export function HeroSection() {
 
   return (
     <>
-      <section className="edu-home-hero px-4 pt-16 pb-12 sm:px-8 sm:pt-24 sm:pb-16 lg:pt-28">
-        <div className="mx-auto max-w-6xl">
+      <section className="edu-home-hero pt-16 pb-12 sm:pt-24 sm:pb-16 lg:pt-28">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8">
           <h1 className="max-w-[12ch] text-[clamp(2.7rem,6.8vw,5.75rem)] leading-[0.99] font-semibold tracking-[-0.055em] text-edu-text">
             Eternal Dominion Universe
           </h1>

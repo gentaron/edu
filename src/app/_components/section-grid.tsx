@@ -12,10 +12,10 @@ export function SectionGrid() {
   return (
     <section
       id="sections"
-      className="scroll-mt-16 px-4 py-11 sm:px-8 sm:py-16"
+      className="scroll-mt-16 py-11 sm:py-16"
       aria-labelledby="world-sections"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
         <h2
           id="world-sections"
           className="mb-6 text-2xl font-semibold tracking-tight text-edu-text sm:text-3xl"
