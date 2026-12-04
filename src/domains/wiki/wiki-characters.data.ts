@@ -162,7 +162,7 @@ export const WIKI_CHARACTERS = [
   {
     id: "レイラ・ヴィレル・ノヴァ" as WikiId,
     name: "レイラ・ヴィレル・ノヴァ",
-    nameEn: "Layla Virell Nova",
+    nameEn: "Layla Virel Nova",
     category: "キャラクター",
     subCategory: "Gigapolis",
     description:
@@ -172,7 +172,7 @@ export const WIKI_CHARACTERS = [
     era: "E325〜E400（冷凍）→ E522〜現在",
     affiliation: "AURALIS Collective第二世代",
     tier: "Tier 1",
-    image: "/LaylaVirellNova.png",
+    image: "/images/layla-virel-nova.webp",
     sourceLinks: [
       {
         url: "https://raw.githubusercontent.com/gentaron/edutext/main/laylastats.txt",

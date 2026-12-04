@@ -1,438 +1,276 @@
 "use client"
-import { useState, useEffect, useCallback, useRef } from "react"
+
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import {
-  Menu,
-  X,
-  Globe2,
-  Users,
-  LayoutGrid,
-  Search,
-  ChevronRight,
-  ChevronDown,
-  TrendingUp,
-} from "lucide-react"
+import { ChevronDown, Menu, X } from "lucide-react"
+import { tl, type Lang } from "@/lib/lang"
 import { useLang } from "@/lib/use-lang"
 import { LangToggle } from "@/platform/lang-toggle"
 
-const SECTIONS = [
-  { id: "universe", label: "宇宙構造", labelEn: "Universe", href: "/universe" },
-  { id: "civilizations", label: "文明圏", labelEn: "Civilizations", href: "/civilizations" },
-  { id: "timeline", label: "年表", labelEn: "Timeline", href: "/timeline" },
-  { id: "auralis", label: "AURALIS", labelEn: "AURALIS", href: "/auralis" },
-  { id: "mina", label: "ミナ", labelEn: "Mina", href: "/mina" },
-  { id: "liminal", label: "リミナル", labelEn: "Liminal", href: "/liminal" },
-  { id: "iris", label: "アイリス", labelEn: "Iris", href: "/iris" },
-  { id: "characters", label: "キャラ", labelEn: "Characters", href: "/characters" },
-  { id: "factions", label: "勢力", labelEn: "Factions", href: "/factions" },
-  { id: "technology", label: "技術", labelEn: "Technology", href: "/technology" },
-  { id: "card-game-link", label: "Card Game", labelEn: "Card Game", href: "/card-game" },
-  { id: "wiki-link", label: "Wiki", labelEn: "Wiki", href: "/wiki" },
-  { id: "story-link", label: "Story", labelEn: "Story", href: "/story" },
-  { id: "ranking-link", label: "番付", labelEn: "Ranking", href: "/ranking" },
+const primary = [
+  { href: "/story", ja: "物語", en: "Stories" },
+  { href: "/wiki", ja: "百科事典", en: "Wiki" },
 ]
 
-type NavItem = (typeof SECTIONS)[number]
-
-type NavGroup = {
-  id: string
-  label: string
-  labelEn: string
-  icon: React.ComponentType<{ className?: string }>
-  items: NavItem[]
-}
-
-const MOBILE_GROUPS: NavGroup[] = [
+const groups = [
   {
     id: "world",
-    label: "世界",
-    labelEn: "World",
-    icon: Globe2,
+    ja: "世界",
+    en: "World",
     items: [
-      SECTIONS.find((s) => s.id === "universe")!,
-      SECTIONS.find((s) => s.id === "civilizations")!,
-      SECTIONS.find((s) => s.id === "timeline")!,
+      { href: "/universe", ja: "宇宙構造", en: "Universe" },
+      { href: "/civilizations", ja: "文明圏", en: "Civilizations" },
+      { href: "/timeline", ja: "年表", en: "Timeline" },
+      { href: "/factions", ja: "勢力", en: "Factions" },
+      { href: "/technology", ja: "技術", en: "Technology" },
     ],
   },
   {
-    id: "characters",
-    label: "キャラクター",
-    labelEn: "Characters",
-    icon: Users,
+    id: "people",
+    ja: "登場人物",
+    en: "People",
     items: [
-      SECTIONS.find((s) => s.id === "auralis")!,
-      SECTIONS.find((s) => s.id === "mina")!,
-      SECTIONS.find((s) => s.id === "liminal")!,
-      SECTIONS.find((s) => s.id === "iris")!,
-      SECTIONS.find((s) => s.id === "characters")!,
-      SECTIONS.find((s) => s.id === "factions")!,
-    ],
-  },
-  {
-    id: "systems",
-    label: "ツール",
-    labelEn: "Tools",
-    icon: LayoutGrid,
-    items: [
-      SECTIONS.find((s) => s.id === "technology")!,
-      SECTIONS.find((s) => s.id === "card-game-link")!,
-      SECTIONS.find((s) => s.id === "wiki-link")!,
-      SECTIONS.find((s) => s.id === "story-link")!,
-      SECTIONS.find((s) => s.id === "ranking-link")!,
-    ],
-  },
-]
-
-// Desktop groups with dropdown menus
-const DESKTOP_GROUPS: NavGroup[] = [
-  {
-    id: "world",
-    label: "世界",
-    labelEn: "World",
-    icon: Globe2,
-    items: [
-      SECTIONS.find((s) => s.id === "universe")!,
-      SECTIONS.find((s) => s.id === "civilizations")!,
-      SECTIONS.find((s) => s.id === "timeline")!,
-    ],
-  },
-  {
-    id: "characters",
-    label: "キャラ",
-    labelEn: "Characters",
-    icon: Users,
-    items: [
-      SECTIONS.find((s) => s.id === "auralis")!,
-      SECTIONS.find((s) => s.id === "mina")!,
-      SECTIONS.find((s) => s.id === "liminal")!,
-      SECTIONS.find((s) => s.id === "iris")!,
-      SECTIONS.find((s) => s.id === "characters")!,
-      SECTIONS.find((s) => s.id === "factions")!,
+      { href: "/characters", ja: "キャラクター一覧", en: "Character roster" },
+      { href: "/auralis", ja: "AURALIS", en: "AURALIS" },
+      { href: "/mina", ja: "ミナ", en: "Mina" },
+      { href: "/iris", ja: "アイリス", en: "Iris" },
+      { href: "/liminal", ja: "リミナル", en: "Liminal" },
     ],
   },
   {
     id: "tools",
-    label: "ツール",
-    labelEn: "Tools",
-    icon: LayoutGrid,
+    ja: "ツール",
+    en: "Tools",
     items: [
-      SECTIONS.find((s) => s.id === "technology")!,
-      SECTIONS.find((s) => s.id === "card-game-link")!,
-      SECTIONS.find((s) => s.id === "wiki-link")!,
-      SECTIONS.find((s) => s.id === "story-link")!,
-      SECTIONS.find((s) => s.id === "ranking-link")!,
+      { href: "/card-game", ja: "カードゲーム", en: "Card game" },
+      { href: "/finance", ja: "E16マーケット", en: "E16 Market" },
+      { href: "/ranking", ja: "世界長者番付", en: "Wealth ranking" },
     ],
   },
 ]
 
-// ─── Desktop Dropdown Component ───
+type NavItem = (typeof primary)[number]
 
-function DesktopDropdown({
-  group,
-  lang,
+function isActive(href: string, pathname: string) {
+  return pathname === href || pathname.startsWith(href + "/")
+}
+
+function NavLink({
+  item,
   pathname,
+  lang,
+  onClick,
+  compact = false,
 }: {
-  group: NavGroup
-  lang: "ja" | "en"
+  item: NavItem
   pathname: string
+  lang: Lang
+  onClick?: () => void
+  compact?: boolean
 }) {
-  const [open, setOpen] = useState(false)
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const hasActive = group.items.some(
-    (s) => pathname === s.href || pathname.startsWith(s.href + "/")
-  )
-
-  const handleEnter = useCallback(() => {
-    if (timeoutRef.current) {clearTimeout(timeoutRef.current)}
-    setOpen(true)
-  }, [])
-
-  const handleLeave = useCallback(() => {
-    timeoutRef.current = setTimeout(() => setOpen(false), 150)
-  }, [])
-
-  const Icon = group.icon
-
+  const active = isActive(item.href, pathname)
   return (
-    <div className="relative" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
-      <button
-        type="button"
-        className={`flex items-center gap-1 px-2.5 py-1 text-xs tracking-wide transition-all rounded-md ${
-          hasActive && !open ? "text-edu-accent" : open ? "text-edu-text" : "text-edu-muted hover:text-edu-text"
-        }`}
-      >
-        {lang === "en" ? group.labelEn : group.label}
-        <ChevronDown
-          className={`w-3 h-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {/* Dropdown panel */}
-      <div
-        className={`absolute top-full left-0 mt-1 w-48 rounded-lg border border-edu-border bg-edu-surface/95 backdrop-blur-xl shadow-xl shadow-black/30 transition-all duration-200 origin-top-left ${
-          open
-            ? "opacity-100 scale-100 pointer-events-auto"
-            : "opacity-0 scale-95 pointer-events-none"
-        }`}
-      >
-        {/* Group header */}
-        <div className="flex items-center gap-2 px-3 pt-3 pb-1.5">
-          <Icon className="w-3 h-3 text-edu-accent" />
-          <span className="text-[10px] font-semibold text-edu-accent tracking-wider uppercase">
-            {lang === "en" ? group.labelEn : group.label}
-          </span>
-        </div>
-        <div className="py-1">
-          {group.items.map((s) => {
-            const isActive = pathname === s.href || pathname.startsWith(s.href + "/")
-            return (
-              <Link
-                key={s.id}
-                href={s.href}
-                className={`flex items-center justify-between px-3 py-2 text-xs transition-colors ${
-                  isActive
-                    ? "text-edu-accent bg-edu-accent/10 font-medium"
-                    : "text-edu-text-dim hover:text-edu-text hover:bg-edu-card"
-                }`}
-              >
-                <span>{lang === "en" && s.labelEn ? s.labelEn : s.label}</span>
-                {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-edu-accent shrink-0" />
-                )}
-              </Link>
-            )
-          })}
-        </div>
-      </div>
-    </div>
+    <Link
+      href={item.href}
+      onClick={onClick}
+      aria-current={active ? "location" : undefined}
+      className={`flex items-center rounded-lg text-sm transition-colors hover:bg-white/8 hover:text-edu-text ${compact ? "px-3 py-2" : "min-h-11 px-3 py-2.5"} ${active ? "bg-white/8 font-medium text-edu-accent" : "text-edu-text-dim"}`}
+    >
+      {tl(item.ja, item.en, lang)}
+    </Link>
   )
 }
 
-// ─── Main Navigation Component ───
-
 export function Navigation() {
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
   const { lang, setLang } = useLang()
+  const desktop = useRef<HTMLDivElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  function closeDesktop() {
+    desktop.current?.querySelector("details[open]")?.removeAttribute("open")
+  }
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20)
-    window.addEventListener("scroll", handler, { passive: true })
-    return () => window.removeEventListener("scroll", handler)
+    const handlePointer = (event: PointerEvent) => {
+      if (event.target instanceof Node && !desktop.current?.contains(event.target)) closeDesktop()
+    }
+    const desktopScreen = window.matchMedia("(min-width: 64rem)")
+    const handleResize = () => {
+      if (desktopScreen.matches) dialog.current?.close()
+      else closeDesktop()
+    }
+    document.addEventListener("pointerdown", handlePointer)
+    desktopScreen.addEventListener("change", handleResize)
+    return () => {
+      document.removeEventListener("pointerdown", handlePointer)
+      desktopScreen.removeEventListener("change", handleResize)
+    }
   }, [])
 
-  // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : ""
+    if (!mobileOpen) return
+    const before = document.body.style.overflow
+    document.body.style.overflow = "hidden"
     return () => {
-      document.body.style.overflow = ""
+      document.body.style.overflow = before
     }
   }, [mobileOpen])
-
-  // Close mobile menu on resize to desktop
-  useEffect(() => {
-    const handler = () => {
-      if (window.innerWidth >= 1024) {
-        setMobileOpen(false)
-      }
-    }
-    window.addEventListener("resize", handler, { passive: true })
-    return () => window.removeEventListener("resize", handler)
-  }, [])
-
-  const closeMobile = useCallback(() => setMobileOpen(false), [])
-
-  const isFinanceActive = pathname === "/finance" || pathname.startsWith("/finance/")
 
   return (
     <>
       <nav
-        className={`sticky top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "bg-edu-bg/80 backdrop-blur-xl border-b edu-nav-border"
-            : "bg-transparent border-b border-transparent"
-        }`}
+        className="edu-navbar sticky top-0 z-[55] border-b border-edu-border/80"
+        aria-label={tl("メインナビゲーション", "Main navigation", lang)}
       >
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center justify-between h-11 sm:h-12">
-            <Link
-              href="/"
-              onClick={closeMobile}
-              className="text-sm font-semibold text-edu-text hover:text-edu-accent transition-colors tracking-widest shrink-0"
-            >
-              EDU
-            </Link>
-
-            {/* Desktop nav — grouped dropdowns + Finance */}
-            <div className="hidden lg:flex items-center gap-0.5">
-              {DESKTOP_GROUPS.map((group) => (
-                <DesktopDropdown key={group.id} group={group} lang={lang} pathname={pathname} />
-              ))}
-
-              {/* Finance link — standalone with accent highlight */}
-              <Link
-                href="/finance"
-                className={`relative flex items-center gap-1.5 px-2.5 py-1 text-xs tracking-wide transition-all rounded-md ${
-                  isFinanceActive
-                    ? "text-edu-bg bg-edu-accent font-semibold"
-                    : "text-edu-accent hover:bg-edu-accent/10 hover:text-edu-bg"
-                }`}
-                style={
-                  isFinanceActive
-                    ? {
-                        background: "linear-gradient(135deg, #c8a44e, #d4b45e)",
-                        boxShadow: "0 0 12px rgba(200,164,78,0.3)",
-                      }
-                    : undefined
-                }
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
+          <Link
+            href="/"
+            onClick={closeDesktop}
+            className="text-[15px] font-semibold tracking-[0.12em] text-edu-text"
+          >
+            EDU
+          </Link>
+          <div
+            ref={desktop}
+            className="hidden items-center gap-1 lg:flex"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) closeDesktop()
+            }}
+          >
+            {primary.map((item) => (
+              <NavLink
+                key={item.href}
+                item={item}
+                pathname={pathname}
+                lang={lang}
+                onClick={closeDesktop}
+                compact
+              />
+            ))}
+            {groups.map((group) => (
+              <details
+                className="group relative"
+                name="edu-desktop-navigation"
+                key={group.id}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.currentTarget.open = false
+                    event.currentTarget.querySelector("summary")?.focus()
+                  }
+                }}
               >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>{lang === "en" ? "Finance" : "マーケット"}</span>
-              </Link>
-
-              <div className="ml-2">
-                <LangToggle lang={lang} setLang={setLang} />
-              </div>
-            </div>
-
-            {/* Mobile toggle — larger touch target */}
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-edu-text-dim hover:bg-white/8 hover:text-edu-text [&::-webkit-details-marker]:hidden">
+                  <span
+                    className={
+                      group.items.some(({ href }) => isActive(href, pathname))
+                        ? "text-edu-accent"
+                        : undefined
+                    }
+                  >
+                    {tl(group.ja, group.en, lang)}
+                  </span>
+                  <ChevronDown aria-hidden="true" className="size-3.5 group-open:rotate-180" />
+                </summary>
+                <div className="absolute top-full start-0 mt-2 min-w-44 whitespace-nowrap rounded-2xl border border-edu-border bg-edu-surface p-2 shadow-xl shadow-black/35">
+                  {group.items.map((item) => (
+                    <NavLink
+                      key={item.href}
+                      item={item}
+                      pathname={pathname}
+                      lang={lang}
+                      onClick={closeDesktop}
+                      compact
+                    />
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <LangToggle lang={lang} setLang={setLang} />
             <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="lg:hidden flex items-center justify-center w-10 h-10 -mr-2 text-edu-muted hover:text-edu-text transition-colors"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              type="button"
+              className="grid size-11 place-items-center rounded-lg text-edu-text hover:bg-white/8 lg:hidden"
+              aria-label={tl("メニューを開く", "Open menu", lang)}
+              aria-controls="edu-mobile-navigation"
+              aria-expanded={mobileOpen}
+              onClick={() => {
+                dialog.current?.showModal()
+                setMobileOpen(true)
+              }}
             >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <Menu className="size-5" aria-hidden="true" />
             </button>
           </div>
         </div>
       </nav>
 
-      {/* Mobile slide-in panel */}
-      {/* Backdrop */}
-      <div
-        className={`lg:hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${
-          mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-        onClick={closeMobile}
-        aria-hidden="true"
-      />
-
-      {/* Panel — full-height flex column so inner area scrolls properly */}
-      <div
-        className={`lg:hidden fixed top-0 right-0 bottom-0 z-[70] w-[85vw] max-w-[320px] flex flex-col bg-edu-surface border-l border-edu-border transition-transform duration-300 ease-out ${
-          mobileOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Navigation menu"
+      <dialog
+        ref={dialog}
+        id="edu-mobile-navigation"
+        className="edu-nav-dialog fixed inset-x-0 top-0 m-0 max-h-[100dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-b-3xl border-b border-edu-border bg-edu-surface px-4 pb-6 text-edu-text"
+        aria-labelledby="edu-mobile-title"
+        onClose={() => setMobileOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close()
+        }}
       >
-        {/* Panel header */}
-        <div className="flex items-center justify-between px-4 pt-3 pb-2.5 border-b border-edu-border/50 shrink-0">
-          <span className="text-sm font-semibold text-edu-text tracking-widest">EDU</span>
-          <div className="flex items-center gap-2">
-            <LangToggle lang={lang} setLang={setLang} />
+        <div className="mx-auto max-w-lg">
+          <div className="flex h-14 items-center justify-between border-b border-edu-border">
+            <h2 id="edu-mobile-title" className="px-3 font-semibold">
+              EDU
+            </h2>
             <button
-              onClick={closeMobile}
-              className="flex items-center justify-center w-8 h-8 text-edu-muted hover:text-edu-text transition-colors"
-              aria-label="Close menu"
+              className="grid size-11 place-items-center rounded-lg hover:bg-white/8"
+              type="button"
+              aria-label={tl("メニューを閉じる", "Close menu", lang)}
+              onClick={() => dialog.current?.close()}
             >
-              <X className="w-4 h-4" />
+              <X aria-hidden="true" className="size-5" />
             </button>
           </div>
-        </div>
-
-        {/* Search link */}
-        <div className="px-3 pt-2 shrink-0">
-          <Link
-            href="/wiki"
-            onClick={closeMobile}
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-edu-muted hover:text-edu-text hover:bg-edu-card transition-colors"
+          <nav
+            className="space-y-5 pt-3"
+            aria-label={tl("モバイルナビゲーション", "Mobile navigation", lang)}
           >
-            <Search className="w-3.5 h-3.5" />
-            <span>{lang === "en" ? "Search Wiki..." : "Wikiを検索..."}</span>
-          </Link>
-        </div>
-
-        {/* Scrollable nav groups — compact grid layout */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-3 pt-1 pb-4">
-          {MOBILE_GROUPS.map((group) => {
-            const Icon = group.icon
-            return (
-              <div key={group.id} className="mb-3">
-                {/* Group header */}
-                <div className="flex items-center gap-1.5 px-2.5 pt-2 pb-1">
-                  <Icon className="w-3 h-3 text-edu-accent" />
-                  <span className="text-[10px] font-semibold text-edu-accent tracking-wider uppercase">
-                    {lang === "en" ? group.labelEn : group.label}
-                  </span>
+            <div className="grid grid-cols-2 gap-2">
+              {primary.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  pathname={pathname}
+                  lang={lang}
+                  onClick={() => dialog.current?.close()}
+                />
+              ))}
+            </div>
+            {groups.map((group) => (
+              <section key={group.id} aria-labelledby={`edu-mobile-${group.id}`}>
+                <h3
+                  id={`edu-mobile-${group.id}`}
+                  className="px-3 pb-1 text-xs font-semibold text-edu-muted"
+                >
+                  {tl(group.ja, group.en, lang)}
+                </h3>
+                <div className="grid grid-cols-2 gap-x-2">
+                  {group.items.map((item) => (
+                    <NavLink
+                      key={item.href}
+                      item={item}
+                      pathname={pathname}
+                      lang={lang}
+                      onClick={() => dialog.current?.close()}
+                    />
+                  ))}
                 </div>
-
-                {/* Compact grid items */}
-                <div className="grid grid-cols-2 gap-1">
-                  {group.items.map((s) => {
-                    const isActive = pathname === s.href || pathname.startsWith(s.href + "/")
-                    return (
-                      <Link
-                        key={s.id}
-                        href={s.href}
-                        onClick={closeMobile}
-                        className={`flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-all ${
-                          isActive
-                            ? "text-edu-accent bg-edu-accent/10 font-medium"
-                            : "text-edu-text-dim hover:text-edu-text hover:bg-edu-card"
-                        }`}
-                      >
-                        <span className="truncate">{lang === "en" && s.labelEn ? s.labelEn : s.label}</span>
-                        {isActive && (
-                          <span
-                            className="w-1 h-1 rounded-full bg-edu-accent shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </Link>
-                    )
-                  })}
-                </div>
-              </div>
-            )
-          })}
-
-          {/* Finance link in mobile — full width accent */}
-          <div className="mt-1">
-            <Link
-              href="/finance"
-              onClick={closeMobile}
-              className={`flex items-center justify-center gap-1.5 w-full px-3 py-2.5 rounded-lg text-xs font-medium transition-all ${
-                isFinanceActive
-                  ? "text-edu-bg bg-edu-accent"
-                  : "text-edu-accent bg-edu-accent/8 hover:bg-edu-accent/15"
-              }`}
-            >
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>{lang === "en" ? "E16 Market" : "E16 マーケット"}</span>
-              {isFinanceActive && (
-                <span className="w-1 h-1 rounded-full bg-edu-bg shrink-0" />
-              )}
-            </Link>
-          </div>
+              </section>
+            ))}
+          </nav>
         </div>
-
-        {/* Panel footer — home link */}
-        <div className="border-t border-edu-border/50 px-4 py-2.5 shrink-0">
-          <Link
-            href="/"
-            onClick={closeMobile}
-            className={`flex items-center gap-2 text-xs transition-colors ${
-              pathname === "/" ? "text-edu-accent" : "text-edu-muted hover:text-edu-text"
-            }`}
-          >
-            <ChevronRight className="w-3.5 h-3.5 rotate-180" />
-            <span>{lang === "en" ? "Home" : "トップ"}</span>
-          </Link>
-        </div>
-      </div>
+      </dialog>
     </>
   )
 }
