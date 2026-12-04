@@ -115,6 +115,8 @@ export default function WikiEntryPage() {
     )
   }
 
+  const portrait = detail.kind === "ok" ? detail.data.people[0]?.portrait : undefined
+
   const currentIndex = ALL_ENTRIES.findIndex((e) => e.id === decodedId)
   const prevEntry = currentIndex > 0 ? ALL_ENTRIES[currentIndex - 1] : null
   const nextEntry = currentIndex < ALL_ENTRIES.length - 1 ? ALL_ENTRIES[currentIndex + 1] : null
@@ -142,23 +144,31 @@ export default function WikiEntryPage() {
       <main className="px-4 pb-16">
         <div className="max-w-3xl mx-auto">
           {/* Portrait */}
-          {entry.image && (
+          {(portrait || entry.image) && (
             <RevealSection className="flex justify-center mb-8 sm:mb-10">
               <div className="wiki-portrait w-40 h-40 sm:w-64 sm:h-64 border border-edu-border">
-                <Image
-                  src={entry.image}
-                  alt={entry.name}
-                  width={256}
-                  height={256}
-                  sizes="(max-width: 768px) 80vw, 400px"
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
+                {portrait ? (
+                  <CharacterPortrait
+                    portrait={portrait}
+                    name={entry.name}
+                    size={256}
+                    className="h-full w-full"
+                  />
+                ) : entry.image ? (
+                  <Image
+                    src={entry.image}
+                    alt={entry.name}
+                    width={256}
+                    height={256}
+                    sizes="(min-width: 640px) 256px, 160px"
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                ) : null}
               </div>
             </RevealSection>
           )}
 
-          {!entry.image && entry.category === "キャラクター" && detail.kind === "ok" && detail.data.people[0]?.portrait && <div className="mb-6 flex justify-center"><CharacterPortrait key={detail.data.people[0].person.id} portrait={detail.data.people[0].portrait} name={entry.name} size={256} className="h-40 w-40 sm:h-64 sm:w-64" /></div>}
           {entry.category === "キャラクター" && <CharacterStatePanel result={detail} lang={lang} />}
 
           {/* Category badges */}

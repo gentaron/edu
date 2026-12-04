@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,7 +16,6 @@ import {
   type StoryMeta,
   type ChapterMeta,
   type EduTextDocument,
-  ENTRY_IMAGE_MAP,
   getStoryTitle,
 } from "@/domains/stories/stories.meta"
 import {
@@ -26,6 +24,8 @@ import {
   formatMonthDay,
   type CanonCharacterProfile,
 } from "@/domains/stories/characters-canon.data"
+import { CharacterPortrait } from "@/app/wiki/_components/character-portrait"
+import type { Portrait } from "@/app/wiki/_components/portrait-design"
 import { type Lang, tl } from "@/lib/lang"
 import { useLang } from "@/lib/use-lang"
 import ReadingProgress from "./reading-progress"
@@ -65,7 +65,7 @@ export type StoryReaderUIProps = {
   storyIndex: number
   prev: StoryMeta | null
   next: StoryMeta | null
-  relatedEntries: Array<{ id: string; name: string }>
+  relatedEntries: Array<{ id: string; name: string; portrait?: Portrait }>
 }
 
 /* ─── Main Client Component ─── */
@@ -231,12 +231,11 @@ export function StoryReaderUI({
                       className="inline-flex items-center gap-2.5 px-3 py-1.5 text-[11px] font-medium rounded-full border border-white/6 bg-white/3 text-edu-text-dim hover:text-white/60 hover:border-white/12 transition-all duration-300"
                     >
                       <div className="w-6 h-6 rounded-full overflow-hidden border border-white/8 bg-white/5 flex items-center justify-center shrink-0">
-                        {ENTRY_IMAGE_MAP[entry.name] ? (
-                          <Image
-                            src={ENTRY_IMAGE_MAP[entry.name]!}
-                            alt=""
-                            width={24}
-                            height={24}
+                        {entry.portrait ? (
+                          <CharacterPortrait
+                            portrait={entry.portrait}
+                            name=""
+                            size={24}
                             className="w-full h-full object-cover"
                           />
                         ) : (
