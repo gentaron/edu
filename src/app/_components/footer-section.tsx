@@ -12,12 +12,12 @@ export function FooterSection() {
           Eternal Dominion Universe 統合時空構造書 v3.0
         </p>
         <p className="text-xs text-edu-muted">AURALIS 地球2026交信プロジェクト設定書 v2.0</p>
-        <div className="flex justify-center gap-4 text-xs text-edu-muted">
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-edu-text-dim">
           <Link href="/wiki" className="edu-link">
             Wiki
           </Link>
           <span className="text-edu-border">|</span>
-          <Link href="/story/IRIS_1" className="edu-link">
+          <Link href="/story" className="edu-link">
             Story
           </Link>
           <span className="text-edu-border">|</span>

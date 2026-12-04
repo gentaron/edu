@@ -364,6 +364,60 @@ export const ALL_STORIES: StoryMeta[] = [
   },
 ]
 
+// Full bilingual reference texts synchronized from the EDU Text snapshot.
+export const EDUTEXT_DOCUMENTS = [
+  {
+    slug: "iris-era-history",
+    ja: "アイリス時代復興史",
+    en: "The Iris Era: A History of Recovery",
+    era: "E480〜E521",
+    descriptionJa: "エヴァトロン崩壊後、同盟と市民社会はどう立て直されたのか。",
+    descriptionEn: "How alliances and civic life took shape again after the fall of Evatron."
+  },
+  {
+    slug: "edu-scripture",
+    ja: "EDU聖典集成",
+    en: "EDU Scripture Corpus",
+    era: "",
+    descriptionJa: "ホライゾンの信仰、三民の口承、AURALISの頌歌を収めた作中資料。",
+    descriptionEn: "In-world scripture, oral traditions of the Three Peoples, and AURALIS hymns."
+  },
+  {
+    slug: "edu-academic-library",
+    ja: "EDU学術書総目録",
+    en: "EDU Academic Library",
+    era: "",
+    descriptionJa: "ビブリオの大学や学派をたどり、E16の歴史をめぐる論争を読む。",
+    descriptionEn: "Explore the universities and schools of Biblios and the debates over E16 history."
+  },
+  {
+    slug: "edu-academic-datasets",
+    ja: "EDU学術データセット集",
+    en: "EDU Academic Datasets",
+    era: "",
+    descriptionJa: "天文定数、E暦、文明圏、人口などを参照できる資料集。",
+    descriptionEn: "Reference tables for astronomy, the E-calendar, civilizations and population."
+  },
+  {
+    slug: "canon-consistency-rulings",
+    ja: "EDU正典整合裁定",
+    en: "EDU Canon Consistency Rulings",
+    era: "",
+    descriptionJa: "原典の記述が食い違うときの読み方と、E528までの確定年表。",
+    descriptionEn: "How to reconcile conflicting sources, with the settled chronology through E528."
+  },
+  {
+    slug: "e16-world-canon",
+    ja: "E16星系 天文・居住環境正典",
+    en: "E16 Astronomy and Habitability Canon",
+    era: "",
+    descriptionJa: "E16連星、惑星の夜空、気候、E暦の設定をまとめた正典。",
+    descriptionEn: "The canon for E16’s twin stars, planetary skies, climate and calendar."
+  },
+] as const
+
+export type EduTextDocument = (typeof EDUTEXT_DOCUMENTS)[number]
+
 export function getStoryUrl(fileName: string): string {
   return `${BASE}/${fileName}`
 }

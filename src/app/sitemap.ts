@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next"
 import { ALL_ENTRIES } from "@/domains/wiki/wiki.data"
-import { ALL_STORIES } from "@/domains/stories/stories.meta"
+import { ALL_STORIES, EDUTEXT_DOCUMENTS } from "@/domains/stories/stories.meta"
 
-const BASE_URL = "https://edu-eternal-dominion-universe.vercel.app"
+const BASE_URL = "https://edu-super.netlify.app"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
@@ -95,7 +95,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }))
 
-  const storyPages: MetadataRoute.Sitemap = ALL_STORIES.map((story) => ({
+  const storyPages: MetadataRoute.Sitemap = [...ALL_STORIES, ...EDUTEXT_DOCUMENTS].map((story) => ({
     url: `${BASE_URL}/story/${story.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly" as const,
