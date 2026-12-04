@@ -6,7 +6,6 @@ import Image from "next/image"
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Users,
   Clock,
   ChevronLeft,
@@ -21,11 +20,39 @@ import {
   ENTRY_IMAGE_MAP,
   getStoryTitle,
 } from "@/domains/stories/stories.meta"
+import {
+  getProfilesForEntry,
+  genderLabel,
+  formatMonthDay,
+  type CanonCharacterProfile,
+} from "@/domains/stories/characters-canon.data"
 import { type Lang, tl } from "@/lib/lang"
 import { useLang } from "@/lib/use-lang"
 import ReadingProgress from "./reading-progress"
 import { toRoman, isSceneBreak, isChapterHeading } from "../_lib/parser"
 import { RelatedStoriesSection } from "./related-stories"
+
+/* ─── Character profile line: gender · birthday (正典人物台帳より) ─── */
+function formatProfileLine(profiles: CanonCharacterProfile[], lang: Lang): string | null {
+  if (profiles.length === 0) return null
+  if (profiles.length > 1) {
+    const genders = [...new Set(profiles.map((p) => p.gender))]
+    return genders.map((g) => genderLabel(g, lang)).join("・") + ` ×${profiles.length}`
+  }
+  const p = profiles[0]!
+  const parts = [genderLabel(p.gender, lang)]
+  if (p.monthDay) {
+    parts.push(formatMonthDay(p.monthDay, lang))
+    if (p.birthEra) parts.push(lang === "ja" ? `${p.birthEra}生` : `b. ${p.birthEra}`)
+  } else {
+    parts.push(
+      p.kind === "commemoration"
+        ? tl("記念日", "Commemoration", lang)
+        : tl("誕生日未設定", "No birthday", lang)
+    )
+  }
+  return parts.join(" · ")
+}
 
 /* ─── Props ─── */
 export type StoryReaderUIProps = {
@@ -33,7 +60,6 @@ export type StoryReaderUIProps = {
   paragraphsJa: string[]
   paragraphsEn: string[]
   guide: readonly [string, string] | undefined
-  sourceBase: string
   chapter: ChapterMeta | undefined
   chapterStories: StoryMeta[]
   storyIndex: number
@@ -48,7 +74,6 @@ export function StoryReaderUI({
   paragraphsJa,
   paragraphsEn,
   guide,
-  sourceBase,
   chapter,
   chapterStories,
   storyIndex,
@@ -59,7 +84,6 @@ export function StoryReaderUI({
   const { lang } = useLang()
 
   const paragraphs = lang === "ja" ? paragraphsJa : paragraphsEn
-  const sourceFile = (lang === "en") === story.isEnSource ? story.fileName : story.fileNameAlt
 
   /* Detect section breaks for chapter-like structure */
   const sections = useMemo(() => {
@@ -192,30 +216,45 @@ export function StoryReaderUI({
               </div>
             )}
 
-            {/* Related Characters */}
-            <div className="flex flex-wrap gap-2">
-              {relatedEntries.map((entry) => (
-                <Link
-                  key={entry.id}
-                  href={`/wiki/${encodeURIComponent(entry.id)}`}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 text-[11px] font-medium rounded-full border border-white/6 bg-white/3 text-edu-text-dim hover:text-white/60 hover:border-white/12 transition-all duration-300"
-                >
-                  <div className="w-5 h-5 rounded-full overflow-hidden border border-white/8 bg-white/5 flex items-center justify-center shrink-0">
-                    {ENTRY_IMAGE_MAP[entry.name] ? (
-                      <Image
-                        src={ENTRY_IMAGE_MAP[entry.name]!}
-                        alt=""
-                        width={20}
-                        height={20}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <Users className="w-2.5 h-2.5 text-edu-text-dim" />
-                    )}
-                  </div>
-                  {entry.name}
-                </Link>
-              ))}
+            {/* Related Characters (性別・誕生日は正典人物台帳より) */}
+            <div>
+              <p className="mb-2.5 text-[9px] font-medium uppercase tracking-[0.25em] text-edu-text-dim/70">
+                {tl("登場人物", "Characters", lang)}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {relatedEntries.map((entry) => {
+                  const profileLine = formatProfileLine(getProfilesForEntry(entry.name), lang)
+                  return (
+                    <Link
+                      key={entry.id}
+                      href={`/wiki/${encodeURIComponent(entry.id)}`}
+                      className="inline-flex items-center gap-2.5 px-3 py-1.5 text-[11px] font-medium rounded-full border border-white/6 bg-white/3 text-edu-text-dim hover:text-white/60 hover:border-white/12 transition-all duration-300"
+                    >
+                      <div className="w-6 h-6 rounded-full overflow-hidden border border-white/8 bg-white/5 flex items-center justify-center shrink-0">
+                        {ENTRY_IMAGE_MAP[entry.name] ? (
+                          <Image
+                            src={ENTRY_IMAGE_MAP[entry.name]!}
+                            alt=""
+                            width={24}
+                            height={24}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <Users className="w-2.5 h-2.5 text-edu-text-dim" />
+                        )}
+                      </div>
+                      <span className="flex flex-col items-start leading-tight">
+                        <span>{entry.name}</span>
+                        {profileLine && (
+                          <span className="text-[9px] font-normal tracking-wide text-edu-text-dim/70 tabular-nums">
+                            {profileLine}
+                          </span>
+                        )}
+                      </span>
+                    </Link>
+                  )
+                })}
+              </div>
             </div>
 
             {/* Decorative divider */}
@@ -240,17 +279,11 @@ export function StoryReaderUI({
                 )}
                 <p className="mt-5 text-sm leading-6 text-edu-text-dim">
                   {tl(
-                    "この言語の原文は、EDU Textの閲覧権限がある場合に開けます。",
-                    "The original in this language is available to readers with EDU Text access.",
+                    "本文は準備が整い次第、この場に掲載されます。",
+                    "The full text will appear here once it is ready.",
                     lang
                   )}
                 </p>
-                <a
-                  className="mt-2 inline-block text-sm text-edu-accent underline underline-offset-4"
-                  href={sourceBase + encodeURIComponent(sourceFile)}
-                >
-                  {tl("EDU Textで原文を開く", "Open the original in EDU Text", lang)}
-                </a>
               </section>
             ) : (
               sections.map((section) => {
