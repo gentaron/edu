@@ -9,7 +9,7 @@ import { computeNow, phaseAt, type Person, type State } from "@/app/wiki/state/l
 import registry from "@/app/wiki/state/registry.json"
 import identity from "@/app/wiki/state/identity.json"
 import supplemental from "@/app/wiki/state/wiki-supplemental.json"
-import { portraitPath, presentationFor, type Portrait, type Presentation } from "@/app/wiki/_components/portrait-design"
+import { IMAGE_ROOT, ILLUSTRATED_PORTRAIT_ROOT, portraitPath, type Portrait } from "@/app/wiki/_components/portrait-design"
 
 interface IdentityPerson { call: string; first: string; nickname: string; last: string; firstEn: string; nicknameEn: string; lastEn: string; aliases: string[] }
 interface IdentityFile { source: string; people: Record<string, IdentityPerson>; wiki: Record<string, { ids: string[]; method: string; note?: string }> }
@@ -148,12 +148,13 @@ const registryPortraits: Readonly<Record<string, string>> = {
   "C046": "VictorVonAugusta.png",
   "C080": "ZenYazaki.png"
 }
-const portraitBase = "https://raw.githubusercontent.com/gentaron/image/main/"
+const illustratedIds = new Set(["C101","C104","C109","C113","C116","C119","C123","C124","C133","C134","C160","W0007","W0008","W0009","W0010","W0011","W0012","W0016"])
 export const portraitFor = (cid: string): Portrait => {
   const fallback = portraitPath(cid)
   const filename = registryPortraits[cid]
-  const image = entryById.get(pageOf(cid))?.image || (filename ? portraitBase + filename : undefined)
-  return { src: image || portraitPath(cid, "webp"), fallback, generated: !image }
+  const image = entryById.get(pageOf(cid))?.image || (filename ? IMAGE_ROOT + filename : undefined)
+  const illustrated = illustratedIds.has(cid) ? ILLUSTRATED_PORTRAIT_ROOT + cid + ".webp" : undefined
+  return { src: image || illustrated || fallback, fallback, generated: !image }
 }
 export function portraitForPage(id: string): Portrait | undefined {
   const page = pageOf(id)
@@ -161,15 +162,5 @@ export function portraitForPage(id: string): Portrait | undefined {
   return personById.has(cid) ? portraitFor(cid) : undefined
 }
 
-export const portraitPresentation = (cid: string): Presentation => {
-  const p = person(cid)
-  if (!p) return "unspecified"
-  const explicit = presentationFor(p.identityEn || p.identity)
-  if (explicit !== "unspecified") return explicit
-  // Core characters with established gender in the stories, not inferred from names.
-  if (["C001","C002","C003","C004","C005","C006","C007","C012","C013","C014","C015"].includes(cid)) return "feminine"
-  if (["C008","C009"].includes(cid)) return "masculine"
-  return "unspecified"
-}
 export const nickname = (cid: string) => ID.people[cid]
 export const macroRegion = (region: string) => { const r = region.replace(/\s*\(.*\)\s*$/, ""); return (/^Gigapolis/i.test(r) ? "Gigapolis" : /^Crescent/i.test(r) ? "Crescent" : /^Granbell/i.test(r) ? "Granbell" : /AURALIS/i.test(r) ? "AURALIS" : r || "Unspecified") }
