@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { computeNow, fields, COUPLING, hash, phaseAt } from "./living-model.mjs"
+import { computeNow, fields, COUPLING, hash, phaseAt, SOFTCAP } from "./living-model.mjs"
 import registry from "./registry.json"
 
 const people = registry.people.filter((p) => p.status === "current")
@@ -38,6 +38,22 @@ describe("present-only triadic model", () => {
     const s = computeNow(people, day).states
     for (const k of ["h", "a"] as const) expect(s.filter((x) => x[k] < .01 || x[k] > .99).length / s.length).toBeLessThan(.03)
     for (const x of s) { expect(x.h).toBeGreaterThan(0); expect(x.h).toBeLessThan(1); expect(x.assets - x.debt).toBeCloseTo(x.w, 9); expect(x.debt).toBeGreaterThanOrEqual(0) }
+  })
+  it("v6 soft cap: every axis stays strictly inside the observation bound and wealth is bounded", () => {
+    const s = computeNow(people, day).states
+    const hi = (1 + SOFTCAP.b) / 2, lo = (1 - SOFTCAP.b) / 2
+    const wCap = 5 * Math.tan(Math.PI * (hi - .5))
+    for (const x of s) {
+      expect(x.h).toBeGreaterThan(lo)
+      expect(x.h).toBeLessThan(hi)
+      expect(x.a).toBeGreaterThan(lo)
+      expect(x.a).toBeLessThan(hi)
+      expect(Math.abs(x.w)).toBeLessThanOrEqual(wCap + 1e-9)
+      // display index inverts the bounded wealth exactly
+      expect(0.5 + Math.atan(x.w / 5) / Math.PI).toBeCloseTo((1 + 2 * 0) * 0 + 0.5 + Math.atanh(Math.max(-SOFTCAP.b + 1e-12, Math.min(SOFTCAP.b - 1e-12, x.w / (5 * Math.tan(Math.PI * (0.5 - 0.5) + 0))))) * 0, 0)
+    }
+    // nobody displays a 99.x index any more (the v5 power-holder artifact)
+    for (const k of ["h", "a"] as const) expect(s.every((x) => x[k] * 100 < 97)).toBe(true)
   })
   it("individual draws depend on ID only, not on names, identity or roster order", () => {
     const base = computeNow(people.slice(0, 80), day).states

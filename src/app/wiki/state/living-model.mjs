@@ -1,5 +1,5 @@
 /**
- * EDU Triadic State Model, version 5 — "now only".
+ * EDU Triadic State Model, version 6 — "now only", bounded read-out.
  *
  * No time evolution, no burn-in, no history, no time slider. The present state of every
  * contemporary is the self-consistent mean-field equilibrium of a three-axis spin system
@@ -14,10 +14,21 @@
  * Couplings satisfy ‖J‖₂ + |g| + γ < 1, so the map is a contraction near the interior and the
  * equilibrium is unique; the solver reports its residual.
  * Shared coefficients only. Names, gender identity and sexual orientation never enter.
+ *
+ * v6 change (observation read-out only): the solved x is re-read through a monotone soft cap
+ * (SOFTCAP, |x| < .93). Bulk values (< .8) are unchanged to within ~2%, but the few people whose
+ * equilibrium sat arbitrarily close to ±1 no longer display 99.x 資産指数・健康指数, and net wealth
+ * stays bounded (|w| ≤ 5·tan(π·.035) ≈ 44 baskets ≈ 4.4億n) instead of the unbounded Cauchy inverse
+ * that put billions of n on a handful of top people. Order-preserving, deterministic, exact inverse
+ * documented in MODEL.md; wealthIndex(w) on the client inverts it exactly.
  */
-export const MODEL_VERSION = 5;
+export const MODEL_VERSION = 6;
 export const ANCHOR = Date.UTC(2026, 10, 27);
 export const COUPLING = { hw: .22, ha: .16, wa: .26, g: .3, peer: .2, sigma: .6 };
+
+/** Observation soft cap: identity in the bulk, strict asymptote ±b. Monotone and invertible on (-b, b). */
+export const SOFTCAP = { b: .93, p: 10 };
+export const capAxis = x => { const u = Math.abs(x); return Math.sign(x) * u / Math.pow(1 + (u / SOFTCAP.b) ** SOFTCAP.p, 1 / SOFTCAP.p) };
 
 const clip = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const sigmoid = x => 1 / (1 + Math.exp(-x));
@@ -106,10 +117,11 @@ export function computeNow(people, date = new Date()) {
     });
     x = next;
   }
-  const states = x.map((xi, i) => {
+  const states = x.map((xiRaw, i) => {
     const e = env[zoneIndex[i]], p = person[i];
+    const xi = [capAxis(xiRaw[0]), capAxis(xiRaw[1]), capAxis(xiRaw[2])];
     const wi = (1 + xi[1]) / 2;
-    const w = 5 * Math.tan(Math.PI * (clip(wi, 1e-6, 1 - 1e-6) - .5)); // inverse of the display index; heavy (Cauchy-type) tails
+    const w = 5 * Math.tan(Math.PI * (wi - .5)); // bounded by the soft cap: |w| ≤ 5·tan(π·.035) ≈ 44 baskets
     const debt = Math.max(0, -w) + .8 * p.leverage * (.3 + e.pressure);
     const tri = fields(xi, e, expr[i], [0, 0, 0], [0, 0, 0]).triad;
     return {
