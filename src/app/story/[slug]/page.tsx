@@ -10,6 +10,7 @@ import {
 } from "@/domains/stories/stories.meta"
 import snapshot from "@/domains/stories/edutext-snapshot.json"
 import { ALL_ENTRIES } from "@/domains/wiki/wiki.data"
+import { pageOf, portraitForPage } from "@/app/api/characters/graph"
 import { isStorageAvailable } from "@/platform/storage"
 import { ReferenceReader, StoryReaderUI } from "./_components/story-reader-ui"
 
@@ -52,9 +53,12 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
     loadStory(slug, "ja"),
     loadStory(slug, "en"),
   ])
-  const relatedEntries = ALL_ENTRIES.filter((e) => story.relatedEntries.includes(e.id)).map(
-    ({ id, name }) => ({ id, name })
-  )
+  const relatedIds = new Set(story.relatedEntries.map(pageOf))
+  const relatedEntries = ALL_ENTRIES.filter((e) => relatedIds.has(e.id)).map(({ id, name }) => ({
+    id,
+    name,
+    portrait: portraitForPage(id),
+  }))
   const chapter = CHAPTERS.find((item) => item.id === story.chapter)
   const chapterStories = getStoriesByChapter(story.chapter)
   const { prev, next } = getAdjacentStories(story)

@@ -153,8 +153,14 @@ export const portraitFor = (cid: string): Portrait => {
   const fallback = portraitPath(cid)
   const filename = registryPortraits[cid]
   const image = entryById.get(pageOf(cid))?.image || (filename ? portraitBase + filename : undefined)
-  return { src: image || fallback, fallback, generated: !image }
+  return { src: image || portraitPath(cid, "webp"), fallback, generated: !image }
 }
+export function portraitForPage(id: string): Portrait | undefined {
+  const page = pageOf(id)
+  const cid = membersOf.get(page)?.[0] ?? page
+  return personById.has(cid) ? portraitFor(cid) : undefined
+}
+
 export const portraitPresentation = (cid: string): Presentation => {
   const p = person(cid)
   if (!p) return "unspecified"

@@ -2,7 +2,6 @@
 
 import React, { useMemo } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,9 +17,10 @@ import {
   type StoryMeta,
   type ChapterMeta,
   type EduTextDocument,
-  ENTRY_IMAGE_MAP,
   getStoryTitle,
 } from "@/domains/stories/stories.meta"
+import { CharacterPortrait } from "@/app/wiki/_components/character-portrait"
+import type { Portrait } from "@/app/wiki/_components/portrait-design"
 import { type Lang, tl } from "@/lib/lang"
 import { useLang } from "@/lib/use-lang"
 import ReadingProgress from "./reading-progress"
@@ -39,7 +39,7 @@ export type StoryReaderUIProps = {
   storyIndex: number
   prev: StoryMeta | null
   next: StoryMeta | null
-  relatedEntries: Array<{ id: string; name: string }>
+  relatedEntries: Array<{ id: string; name: string; portrait?: Portrait }>
 }
 
 /* ─── Main Client Component ─── */
@@ -201,13 +201,12 @@ export function StoryReaderUI({
                   className="inline-flex items-center gap-2 px-3 py-1.5 text-[11px] font-medium rounded-full border border-white/6 bg-white/3 text-edu-text-dim hover:text-white/60 hover:border-white/12 transition-all duration-300"
                 >
                   <div className="w-5 h-5 rounded-full overflow-hidden border border-white/8 bg-white/5 flex items-center justify-center shrink-0">
-                    {ENTRY_IMAGE_MAP[entry.name] ? (
-                      <Image
-                        src={ENTRY_IMAGE_MAP[entry.name]!}
-                        alt=""
-                        width={20}
-                        height={20}
-                        className="w-full h-full object-cover"
+                    {entry.portrait ? (
+                      <CharacterPortrait
+                        portrait={entry.portrait}
+                        name=""
+                        size={20}
+                        className="w-full h-full"
                       />
                     ) : (
                       <Users className="w-2.5 h-2.5 text-edu-text-dim" />
