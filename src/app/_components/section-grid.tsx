@@ -20,7 +20,7 @@ export function SectionGrid() {
           id="world-sections"
           className="mb-6 text-2xl font-semibold tracking-tight text-edu-text sm:text-3xl"
         >
-          {tl("世界を探索", "Explore the universe", lang)}
+          {tl("世界設定", "The world", lang)}
         </h2>
         <ul className="grid gap-x-8 border-t border-edu-border sm:grid-cols-2">
           {SECTION_PAGES.map((section) => (
@@ -36,7 +36,7 @@ export function SectionGrid() {
                   aria-hidden="true"
                   className="col-start-2 row-span-2 self-center size-4 text-edu-muted group-hover:text-edu-accent"
                 />
-                <span className="col-start-1 text-sm leading-relaxed text-edu-muted">
+                <span className="col-start-1 text-sm leading-relaxed text-edu-text-dim">
                   {tl(section.desc, section.descEn, lang)}
                 </span>
               </Link>

@@ -20,13 +20,14 @@ export function HeroSection() {
     <>
       <section className="edu-home-hero pt-16 pb-12 sm:pt-24 sm:pb-16 lg:pt-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-8">
-          <h1 className="max-w-[12ch] text-[clamp(2.7rem,6.8vw,5.75rem)] leading-[0.99] font-semibold tracking-[-0.055em] text-edu-text">
-            Eternal Dominion Universe
+          <h1 className="max-w-[20ch] text-[clamp(2.5rem,6.2vw,5.5rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-edu-text">
+            <span className="block">Eternal Dominion</span>{" "}
+            <span className="block">Universe</span>
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-7 text-edu-text-dim sm:text-lg sm:leading-8">
+          <p className="mt-5 max-w-md text-base leading-relaxed text-pretty text-edu-text-dim sm:text-lg">
             {tl(
-              "E16連星系を舞台にしたSFユニバース。登場人物の物語から読み始め、年表や原典資料でその時代をたどれます。",
-              "An original science-fiction universe set in the E16 binary system. Start with a character’s story, then trace its era through the timeline and source texts.",
+              "E16連星系を舞台にした、オリジナルSFの世界。",
+              "An original sci-fi universe set in the E16 binary system.",
               lang
             )}
           </p>
@@ -60,7 +61,7 @@ export function HeroSection() {
             {tl("EDU Textの新着資料", "New from EDU Text", lang)}
           </h2>
           <Link href="/story#edutext" className="edu-link inline-flex items-center gap-1 text-sm">
-            {tl("原典資料をすべて見る", "View all source texts", lang)}
+            {tl("資料一覧", "All source texts", lang)}
             <ChevronRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
@@ -69,17 +70,19 @@ export function HeroSection() {
             <li key={document.slug}>
               <Link
                 href={`/story/${document.slug}`}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-1 py-3.5 transition-colors hover:bg-edu-surface sm:gap-x-7 md:grid-cols-[minmax(12rem,1fr)_minmax(0,1.6fr)_auto]"
+                className="group flex min-h-12 items-center gap-3 rounded-lg px-1 py-3 transition-colors hover:bg-edu-surface"
               >
-                <span className="self-end font-medium text-edu-text group-hover:text-edu-accent md:self-auto">
+                <span className="min-w-0 flex-1 font-medium leading-snug text-edu-text group-hover:text-edu-accent">
                   {tl(document.ja, document.en, lang)}
                 </span>
-                <span className="col-start-1 row-start-2 text-sm leading-relaxed text-edu-muted md:col-start-2 md:row-start-1">
-                  {tl(document.descriptionJa, document.descriptionEn, lang)}
-                </span>
+                {document.era && (
+                  <span className="shrink-0 text-xs text-edu-muted tabular-nums">
+                    {document.era}
+                  </span>
+                )}
                 <ArrowRight
                   aria-hidden="true"
-                  className="col-start-2 row-span-2 row-start-1 size-4 shrink-0 text-edu-accent md:col-start-3 md:row-span-1"
+                  className="size-4 shrink-0 text-edu-accent"
                 />
               </Link>
             </li>
