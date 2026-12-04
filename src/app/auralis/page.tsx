@@ -87,7 +87,7 @@ export default function AuralisPage() {
                       href={`/wiki/${encodeURIComponent("レイラ・ヴィレル・ノヴァ")}`}
                       className="text-edu-muted hover:text-edu-accent2 hover:underline"
                     >
-                      Layla Virell Nova
+                      Layla Virel Nova
                     </Link>
                     , transcended time through cryogenic preservation, becoming the bridge to the
                     second generation.
@@ -127,7 +127,7 @@ export default function AuralisPage() {
                       href={`/wiki/${encodeURIComponent("レイラ・ヴィレル・ノヴァ")}`}
                       className="text-edu-muted hover:text-edu-accent2 hover:underline"
                     >
-                      Layla Virell Nova
+                      Layla Virel Nova
                     </Link>{" "}
                     は冷凍保存によって時を超え、第二世代への橋渡し役となる。
                   </>
@@ -160,7 +160,7 @@ export default function AuralisPage() {
                       href={`/wiki/${encodeURIComponent("レイラ・ヴィレル・ノヴァ")}`}
                       className="text-edu-muted hover:text-edu-accent2 hover:underline"
                     >
-                      Layla Virell Nova
+                      Layla Virel Nova
                     </Link>{" "}
                     (revived from cryogenic preservation),{" "}
                     <Link
@@ -209,7 +209,7 @@ export default function AuralisPage() {
                       href={`/wiki/${encodeURIComponent("レイラ・ヴィレル・ノヴァ")}`}
                       className="text-edu-muted hover:text-edu-accent2 hover:underline"
                     >
-                      Layla Virell Nova
+                      Layla Virel Nova
                     </Link>
                     （冷凍保存からの復活）、
                     <Link
@@ -265,14 +265,18 @@ export default function AuralisPage() {
             </div>
           </div>
 
-          {/* Layla Virell Nova — Featured Illustration */}
+          {/* Layla Virel Nova — Featured Illustration */}
           <div className="edu-card rounded-xl overflow-hidden mb-8">
             <div className="grid grid-cols-1 sm:grid-cols-2">
-              <div className="relative">
+              <div className="relative sm:min-h-72">
                 <img
-                  src="/LaylaVirellNova.png"
-                  alt="Layla Virell Nova — Pink Voltage"
-                  className="w-full h-full min-h-[280px] object-cover object-top"
+                  src="/images/layla-virel-nova.webp"
+                  alt="Layla Virel Nova — Pink Voltage"
+                  width={960}
+                  height={960}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-square w-full object-cover object-center sm:absolute sm:inset-0 sm:h-full sm:aspect-auto"
                 />
                 <div className="absolute top-3 left-3">
                   <span className="text-[10px] px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/30 text-pink-300 backdrop-blur-sm tracking-wider">
@@ -282,12 +286,12 @@ export default function AuralisPage() {
               </div>
               <div className="p-6 flex flex-col justify-center">
                 <h3 className="text-lg font-bold text-edu-accent2 mb-1">
-                  {lang === "en" ? "Layla Virell Nova" : "レイラ・ヴィレル・ノヴァ"}
+                  {lang === "en" ? "Layla Virel Nova" : "レイラ・ヴィレル・ノヴァ"}
                 </h3>
                 <p className="text-xs text-edu-muted mb-3">
                   {lang === "en"
-                    ? "Layla Virell Nova — Bridge from 1st to 2nd Generation"
-                    : "Layla Virell Nova — 第一世代から第二世代への架け橋"}
+                    ? "Layla Virel Nova — Bridge from 1st to 2nd Generation"
+                    : "Layla Virel Nova — 第一世代から第二世代への架け橋"}
                 </p>
                 <div className="space-y-2 text-sm text-edu-muted leading-relaxed">
                   <p>
@@ -404,7 +408,7 @@ export default function AuralisPage() {
                       href={`/wiki/${encodeURIComponent("レイラ・ヴィレル・ノヴァ")}`}
                       className="text-edu-muted hover:text-edu-accent2 hover:underline"
                     >
-                      Layla Virell Nova
+                      Layla Virel Nova
                     </Link>{" "}
                     {lang === "en" ? "(from E325)" : "(E325以降)"}
                   </p>
@@ -541,13 +545,13 @@ export default function AuralisPage() {
                       wiki: `/wiki/${encodeURIComponent("Lillie Ardent")}`,
                     },
                     {
-                      name: "Layla Virell Nova",
+                      name: "Layla Virel Nova",
                       desc:
                         lang === "en"
                           ? "Pink Voltage — Revived from cryogenic preservation, same generation as Mina"
                           : "Pink Voltage — 冷凍保存から復活、ミナたちと同年代",
                       color: "bg-pink-500/20 border-pink-500/40",
-                      img: "/LaylaVirellNova.png",
+                      img: "/images/layla-virel-nova.webp",
                       wiki: `/wiki/${encodeURIComponent("レイラ・ヴィレル・ノヴァ")}`,
                     },
                     {
