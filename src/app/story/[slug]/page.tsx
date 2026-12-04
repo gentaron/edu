@@ -8,6 +8,7 @@ import {
   getStoriesByChapter,
   getAdjacentStories,
 } from "@/domains/stories/stories.meta"
+import { CANON_STORY_GUIDES } from "@/domains/stories/story-guides"
 import snapshot from "@/domains/stories/edutext-snapshot.json"
 import { ALL_ENTRIES } from "@/domains/wiki/wiki.data"
 import { isStorageAvailable } from "@/platform/storage"
@@ -16,8 +17,6 @@ import { ReferenceReader, StoryReaderUI } from "./_components/story-reader-ui"
 export function generateStaticParams() {
   return [...ALL_STORIES, ...EDUTEXT_DOCUMENTS].map(({ slug }) => ({ slug }))
 }
-
-const guides: Readonly<Record<string, string[] | undefined>> = snapshot.storyGuides
 
 async function loadStory(slug: string, lang: "ja" | "en") {
   if (!isStorageAvailable) return []
@@ -59,7 +58,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const chapterStories = getStoriesByChapter(story.chapter)
   const { prev, next } = getAdjacentStories(story)
 
-  const guide = guides[slug]
+  const guide = CANON_STORY_GUIDES[slug]
 
   return (
     <StoryReaderUI
@@ -67,7 +66,6 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
       paragraphsJa={paragraphsJa}
       paragraphsEn={paragraphsEn}
       guide={guide?.[0] && guide[1] ? [guide[0], guide[1]] : undefined}
-      sourceBase={`https://github.com/gentaron/edutext/blob/${snapshot.sourceCommit}/`}
       chapter={chapter}
       chapterStories={chapterStories}
       storyIndex={chapterStories.findIndex((item) => item.slug === slug)}
