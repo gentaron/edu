@@ -122,9 +122,9 @@ export const ALL_STORIES: StoryMeta[] = [
   // ─── Chapter 2: 覚醒編 ───
   {
     slug: "nebura",
-    title: "Alpha Cain & Celia Dominix's Story",
+    title: "Alpha Kane & Celia Dominicus's Story",
     titleJa: "アルファ・ケインとセリア・ドミニクスの物語",
-    label: "Alpha Cain & Celia Dominix's Story",
+    label: "Alpha Kane & Celia Dominicus's Story",
     fileName: "nebura.txt",
     fileNameAlt: "nebura_EN.txt",
     relatedEntries: ["アルファ・ケイン", "セリア・ドミニクス"],

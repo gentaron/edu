@@ -1,8 +1,8 @@
 "use client"
 
-import React, { useState, useMemo } from "react"
+import React, { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { BookOpen, ArrowLeft, Clock, ChevronDown, Library, Feather } from "lucide-react"
+import { ArrowLeft, Clock, ChevronDown, Feather, Search } from "lucide-react"
 import {
   ALL_STORIES,
   CHAPTERS,
@@ -10,6 +10,13 @@ import {
   getStoriesByChapter,
   getStoryTitle,
 } from "@/domains/stories/stories.meta"
+import {
+  CANON_CHARACTERS,
+  formatMonthDay,
+  genderLabel,
+  type CanonCharacterProfile,
+  type CanonGender,
+} from "@/domains/stories/characters-canon.data"
 import { type Lang, tl } from "@/lib/lang"
 import { useLang } from "@/lib/use-lang"
 
@@ -30,6 +37,139 @@ function toRoman(n: number): string {
     }
   }
   return result
+}
+
+/* ─── Birthday label for the registry ─── */
+function birthdayLabel(p: CanonCharacterProfile, lang: Lang): string {
+  if (p.monthDay) {
+    return p.kind === "commemoration"
+      ? `${tl("記念日", "Commem.", lang)} ${formatMonthDay(p.monthDay, lang)}`
+      : formatMonthDay(p.monthDay, lang)
+  }
+  return tl("未設定", "Not set", lang)
+}
+
+/* ─── Character Registry (人物台帳: 全人物の性別・誕生日) ─── */
+function CharacterRegistry({ lang }: { lang: Lang }) {
+  const [query, setQuery] = useState("")
+  const [genderFilter, setGenderFilter] = useState<"all" | CanonGender>("all")
+  const [limit, setLimit] = useState(48)
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return CANON_CHARACTERS.filter((p) => {
+      if (genderFilter !== "all" && p.gender !== genderFilter) return false
+      if (!needle) return true
+      return (
+        p.nameJa.toLowerCase().includes(needle) ||
+        p.nameEn.toLowerCase().includes(needle) ||
+        p.cid.toLowerCase().includes(needle)
+      )
+    })
+  }, [query, genderFilter])
+
+  useEffect(() => {
+    setLimit(48)
+  }, [query, genderFilter])
+
+  const visible = filtered.slice(0, limit)
+
+  const genderFilters: Array<{ value: "all" | CanonGender; label: string }> = [
+    { value: "all", label: tl("すべて", "All", lang) },
+    { value: "女性", label: tl("女性", "Female", lang) },
+    { value: "男性", label: tl("男性", "Male", lang) },
+    { value: "不明", label: "—" },
+  ]
+
+  return (
+    <section id="characters" className="mb-14 scroll-mt-24" aria-labelledby="characters-heading">
+      <h2 id="characters-heading" className="mb-1 text-2xl font-semibold text-edu-text">
+        {tl("人物台帳", "Character Registry", lang)}
+      </h2>
+      <p className="mb-5 text-sm text-edu-text-dim">
+        {tl(
+          "正典人物台帳（C001〜C186）に基づく、全人物の性別と誕生日。生年は正典上未確定の人物がほとんどです。",
+          "Gender and birthday for every canon character (C001–C186). Birth years remain unsettled for most figures in the canon.",
+          lang
+        )}
+      </p>
+
+      {/* Search + gender filter */}
+      <div className="flex flex-col gap-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-edu-text-dim" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={tl("名前・IDで検索", "Search by name or ID", lang)}
+            aria-label={tl("人物検索", "Search characters", lang)}
+            className="w-full rounded-2xl border border-edu-border bg-edu-card py-2.5 pl-10 pr-3 text-sm text-edu-text placeholder:text-edu-text-dim focus:border-edu-accent/60 focus:outline-none"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {genderFilters.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              onClick={() => setGenderFilter(f.value)}
+              aria-pressed={genderFilter === f.value}
+              className={
+                "rounded-full px-3 py-1 text-[11px] transition " +
+                (genderFilter === f.value
+                  ? "bg-edu-text text-edu-bg"
+                  : "border border-edu-border text-edu-text-dim hover:text-edu-text")
+              }
+            >
+              {f.label}
+            </button>
+          ))}
+          <span className="ml-auto text-[11px] tabular-nums text-edu-text-dim">
+            {filtered.length.toLocaleString()} {tl("人", "people", lang)}
+          </span>
+        </div>
+      </div>
+
+      {/* Registry grid */}
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((p) => (
+          <div
+            key={p.cid}
+            className="rounded-xl border border-edu-border bg-edu-card p-4 transition-colors hover:border-edu-accent/40"
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="truncate text-sm font-medium text-edu-text">{p.nameJa}</h3>
+              <span className="shrink-0 text-[9px] tabular-nums text-edu-text-dim">{p.cid}</span>
+            </div>
+            <p className="mt-0.5 truncate text-[10px] text-edu-text-dim">{p.nameEn}</p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] tabular-nums">
+              <span className="rounded-full border border-edu-border bg-edu-surface px-2 py-0.5 text-edu-text-dim">
+                {genderLabel(p.gender, lang)}
+              </span>
+              <span className="text-edu-text-dim">{birthdayLabel(p, lang)}</span>
+              {p.birthEra && (
+                <span className="text-edu-accent">
+                  {lang === "ja" ? `${p.birthEra}生` : `b. ${p.birthEra}`}
+                </span>
+              )}
+            </div>
+            {p.note && <p className="mt-2 text-[10px] leading-4 text-edu-text-dim">{p.note}</p>}
+          </div>
+        ))}
+      </div>
+
+      {filtered.length > visible.length && (
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={() => setLimit((n) => n + 60)}
+            className="rounded-full border border-edu-border bg-edu-card px-6 py-2 text-xs text-edu-text-dim transition-colors hover:border-edu-accent/60 hover:text-edu-text"
+          >
+            {tl("さらに表示", "Show more", lang)}（{filtered.length - visible.length}）
+          </button>
+        </div>
+      )}
+    </section>
+  )
 }
 
 /* ─── Story Card ─── */
@@ -207,6 +347,15 @@ export default function StoryArchivePage() {
                   {tl("キャラ", "Characters", lang)}
                 </span>
               </div>
+              <div className="w-px h-8 bg-edu-border" />
+              <div className="flex flex-col items-center">
+                <span className="text-xl font-extralight text-edu-text tabular-nums">
+                  {CANON_CHARACTERS.length}
+                </span>
+                <span className="text-[9px] text-edu-text-dim uppercase tracking-[0.2em] mt-1">
+                  {tl("人物台帳", "Registry", lang)}
+                </span>
+              </div>
             </div>
 
             <div className="w-16 sm:w-20 h-px mx-auto bg-gradient-to-r from-transparent via-edu-border to-transparent mt-6 sm:mt-10" />
@@ -234,6 +383,9 @@ export default function StoryArchivePage() {
               ))}
             </ul>
           </section>
+
+          {/* ─── Character Registry (人物台帳) ─── */}
+          <CharacterRegistry lang={lang} />
 
           {/* ─── Chapter Quick Navigation ─── */}
           <div className="mb-10 sm:mb-16">
