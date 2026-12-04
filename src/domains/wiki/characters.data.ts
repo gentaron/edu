@@ -163,7 +163,7 @@ export const WIKI_CHARACTERS = [
   {
     id: "レイラ・ヴィレル・ノヴァ" as WikiId,
     name: "レイラ・ヴィレル・ノヴァ",
-    nameEn: "Layla Virell Nova",
+    nameEn: "Layla Virel Nova",
     category: "キャラクター",
     subCategory: "Gigapolis",
     description:
@@ -173,7 +173,7 @@ export const WIKI_CHARACTERS = [
     era: "E325〜E400（冷凍）→ E522〜現在",
     affiliation: "AURALIS Collective第二世代",
     tier: "Tier 1",
-    image: "https://raw.githubusercontent.com/gentaron/image/main/LaylaVirelNova.png",
+    image: "/images/layla-virel-nova.webp",
     sourceLinks: [
       {
         url: "https://raw.githubusercontent.com/gentaron/edutext/main/laylastats.txt",
@@ -242,7 +242,7 @@ export const WIKI_CHARACTERS = [
     description:
       "AURALIS Collective第二世代メンバー。初代Kate Claudiaの「名」をクロニクル・ネームとして継承し、初代が「形を与える鋳型」であったように、彼女自身は大地の豊かさと不動の安定性を芸術表現の根幹に据えている。リリー・アーデントの激しい情熱の炎とは対照的に、ケイトの表現は地層のように静かに重なり合う深みを持ち、観る者に揺るぎない安心感を与える。E522年の第二世代正式発足時に参画して以来、AURALIS Collectiveの基盤を支える確かな存在として活動を続け、初代ケイト・クラウディアが構築した「光と音を永遠にする」理念を大地の持つ永続性という形で現代に再解釈している。レイラ・ヴィレル・ノヴァをはじめとする他の第二世代メンバーとの連携においても、安定した調和をもたらす役割を果たしている。",
     descriptionEn:
-      "Second-generation member of AURALIS Collective. Inheriting the 'name' of the first Kate Claudia through the Chronicle Name tradition, just as the first Kate was 'the mold that gives form,' she herself roots her artistic expression in the richness and unwavering stability of the earth. In contrast to Lillie Ardent's fierce flame of passion, Kate's expression possesses a depth that quietly accumulates like geological strata, giving viewers an unshakable sense of security. Since participating in the official establishment of the second generation in E522, she has continued her activities as a reliable presence supporting the foundation of AURALIS Collective, reinterpreting the first Kate Claudia's philosophy of 'making light and sound eternal' in the modern era through the permanence of the earth. Even in her collaboration with other second-generation members including Layla Virell Nova, she plays the role of bringing stable harmony.",
+      "Second-generation member of AURALIS Collective. Inheriting the 'name' of the first Kate Claudia through the Chronicle Name tradition, just as the first Kate was 'the mold that gives form,' she herself roots her artistic expression in the richness and unwavering stability of the earth. In contrast to Lillie Ardent's fierce flame of passion, Kate's expression possesses a depth that quietly accumulates like geological strata, giving viewers an unshakable sense of security. Since participating in the official establishment of the second generation in E522, she has continued her activities as a reliable presence supporting the foundation of AURALIS Collective, reinterpreting the first Kate Claudia's philosophy of 'making light and sound eternal' in the modern era through the permanence of the earth. Even in her collaboration with other second-generation members including Layla Virel Nova, she plays the role of bringing stable harmony.",
     era: "E522〜現在",
     affiliation: "AURALIS Collective第二世代",
     tier: "Tier 2",
