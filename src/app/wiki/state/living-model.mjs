@@ -14,7 +14,14 @@
  * Couplings satisfy ‖J‖₂ + |g| + γ < 1, so the map is a contraction near the interior and the
  * equilibrium is unique; the solver reports its residual.
  * Shared coefficients only. Names, gender identity and sexual orientation never enter.
+ *
+ * Net wealth uses the shared bounded scale (wealth-scale.mjs): the previous display transform
+ * w = 5·tan(π(wi − 1/2)) was unbounded and drove near-boundary wealth indexes to astronomic
+ * basket counts. w is now W_MAX·tanh(8(wi−1/2)/6) — monotonic, finite everywhere, exact inverse
+ * on the client — so assets/debt stay in a sane band for every person, including power holders.
  */
+import { wealthFromIndex } from "./wealth-scale.mjs"
+
 export const MODEL_VERSION = 5;
 export const ANCHOR = Date.UTC(2026, 10, 27);
 export const COUPLING = { hw: .22, ha: .16, wa: .26, g: .3, peer: .2, sigma: .6 };
@@ -85,7 +92,7 @@ export function computeNow(people, date = new Date()) {
     const genome = Array.from({ length: 12 }, () => +(r() < .5));
     const local = members[zoneIndex[i]];
     const neighbors = Array.from({ length: 6 }, () => (r() < .8 ? local[Math.floor(r() * local.length)] : Math.floor(r() * N))).filter(j => j !== i);
-    return { xi, genome, gene: genome.reduce((a, b) => a + b, 0) / 12, locus0: (genome[0] + genome[6]) / 2, neighbors, leverage: Math.exp(.7 * normal(r)) };
+    return { xi, genome, gene: genome.reduce((a, b) => a + b, 0) / 12, locus0: (genome[0] + genome[6]) / 2, neighbors, leverage: Math.min(Math.exp(.7 * normal(r)), 4) };
   });
   let x = people.map(() => [0, 0, 0]), residual = Infinity, iterations = 0, env = [], expr = [];
   for (; iterations < 2000 && residual > 1e-10; iterations++) {
@@ -109,7 +116,7 @@ export function computeNow(people, date = new Date()) {
   const states = x.map((xi, i) => {
     const e = env[zoneIndex[i]], p = person[i];
     const wi = (1 + xi[1]) / 2;
-    const w = 5 * Math.tan(Math.PI * (clip(wi, 1e-6, 1 - 1e-6) - .5)); // inverse of the display index; heavy (Cauchy-type) tails
+    const w = wealthFromIndex(wi); // bounded monotonic scale (wealth-scale.mjs) — no Cauchy explosion
     const debt = Math.max(0, -w) + .8 * p.leverage * (.3 + e.pressure);
     const tri = fields(xi, e, expr[i], [0, 0, 0], [0, 0, 0]).triad;
     return {
