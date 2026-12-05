@@ -12,7 +12,7 @@ import { CharacterLinks, CharacterStatePanel, useCharacterDetail } from "./_comp
 import { CharacterPortrait } from "../_components/character-portrait"
 import { RevealSection } from "@/platform/reveal-section"
 import { PageHeader } from "@/platform/page-header"
-import { type Lang, tl, tlCategory, tlTier } from "@/lib/lang"
+import { type Lang, tl, tlCategory, tlTier, tlEntityType } from "@/lib/lang"
 import { useLang } from "@/lib/use-lang"
 import {
   birthdayKeyLabel,
@@ -194,6 +194,9 @@ export default function WikiEntryPage() {
           {/* Category badges */}
           <RevealSection className="text-center mb-8 sm:mb-10" delay={100}>
             <div className="flex justify-center gap-2 mb-5 flex-wrap">
+              {entry.entityType && (
+                <span className="wiki-badge">{tlEntityType(entry.entityType, lang)}</span>
+              )}
               <span className="wiki-badge">
                 {tlCategory(entry.subCategory || entry.category, lang)}
               </span>
