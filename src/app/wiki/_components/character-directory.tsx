@@ -7,12 +7,21 @@ import { tl, type Lang } from "@/lib/lang"
 import { characterMatch } from "./character-search"
 import { CharacterPortrait } from "./character-portrait"
 import type { Portrait } from "./portrait-design"
+import { genderKeyLabel, type CharacterProfile, type GenderKey } from "@/domains/wiki/character-profile"
 
-export interface DirectoryRow { cid?: string; portrait?: Portrait; status?: string; aliases?: string[]; stateMembers?: { cid: string; name: string; state: { h: number; wi: number; a: number } | null }[]; id: string; name: string; nameEn: string; region: string; regionEn: string; role: string; roleEn: string; wiki: boolean; state: { h: number; wi: number; a: number } | null }
+export interface DirectoryRow { cid?: string; portrait?: Portrait; status?: string; aliases?: string[]; stateMembers?: { cid: string; name: string; state: { h: number; wi: number; a: number } | null; profile?: CharacterProfile }[]; id: string; name: string; nameEn: string; region: string; regionEn: string; role: string; roleEn: string; wiki: boolean; state: { h: number; wi: number; a: number } | null; profile?: CharacterProfile }
 
 const macro = (region: string) => { const r = region.replace(/\s*\(.*\)\s*$/, ""); return (/^Gigapolis/i.test(r) ? "Gigapolis" : /^Crescent/i.test(r) ? "Crescent" : /^Granbell/i.test(r) ? "Granbell" : /AURALIS/i.test(r) ? "AURALIS" : r ? "Other" : "—") }
 const SORTS = ["name", "h", "wi", "a"] as const
 type Sort = (typeof SORTS)[number]
+
+/** 小さな性別バッジ（不明は表示しない）。 */
+function GenderChip({ gender, lang }: { gender: GenderKey; lang: Lang }) {
+  if (gender === "unknown") return null
+  const label = genderKeyLabel(gender, lang)
+  const tone = gender === "female" ? "text-pink-300/90" : gender === "male" ? "text-sky-300/90" : "text-violet-300/90"
+  return <span className={"rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[9px] " + tone}>{label}</span>
+}
 
 export function Mini({ s, lang }: { s: DirectoryRow["state"]; lang: Lang }) {
   if (!s) return <span className="text-[10px] text-edu-muted">{tl("数値取得エラー", "State unavailable", lang)}</span>
@@ -84,11 +93,15 @@ export function CharacterDirectory({ rows, lang, scrollable = false, error = fal
               className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-br from-white/[0.05] to-transparent p-4 transition duration-300 hover:-translate-y-0.5 hover:border-cyan-300/40 hover:shadow-[0_16px_48px_-16px_rgba(34,211,238,.35)]">
               {r.portrait && <CharacterPortrait key={r.id} portrait={r.portrait} name={r.name} size={48} className="h-12 w-12" />}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-edu-text group-hover:text-cyan-100">{lang === "en" && r.nameEn ? r.nameEn : r.name}</p>
+                <p className="flex items-center gap-1.5 truncate text-sm font-medium text-edu-text group-hover:text-cyan-100">
+                  <span className="truncate">{lang === "en" && r.nameEn ? r.nameEn : r.name}</span>
+                  {r.profile && <GenderChip gender={r.profile.gender} lang={lang} />}
+                </p>
                 <p className="mt-0.5 truncate text-[11px] text-edu-muted">{[lang === "en" ? r.regionEn : r.region, lang === "en" ? r.roleEn : r.role].filter(Boolean).join(" · ") || r.id}</p>
+                {r.profile?.monthDay && <p className="mt-0.5 truncate text-[10px] tabular-nums text-edu-muted/80">{tl("誕生日", "Birthday", lang)} {r.profile.monthDay}</p>}
               </div>
               {r.status !== "current" && <span className="text-[9px] text-edu-muted">{tl("仮定値", "Conditional", lang)}</span>}
-              <div className="shrink-0 space-y-1">{r.stateMembers && r.stateMembers.length > 1 ? r.stateMembers.map(m => <div key={m.cid}><p className="text-[9px] text-edu-muted">{m.name}</p><Mini s={m.state} lang={lang} /></div>) : <Mini s={r.state} lang={lang} />}</div>
+              <div className="shrink-0 space-y-1">{r.stateMembers && r.stateMembers.length > 1 ? r.stateMembers.map(m => <div key={m.cid}><p className="flex items-center gap-1 text-[9px] text-edu-muted">{m.name}{m.profile && <GenderChip gender={m.profile.gender} lang={lang} />}</p><Mini s={m.state} lang={lang} /></div>) : <Mini s={r.state} lang={lang} />}</div>
             </Link>
           ))}
         </div>
