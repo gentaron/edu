@@ -1,6 +1,29 @@
 import type { WikiId } from "@/platform/schemas/branded"
 
-export type Category = "キャラクター" | "用語" | "組織" | "地理" | "技術" | "歴史"
+export type Category = "キャラクター" | "用語" | "組織" | "地理" | "技術" | "歴史" | "科学"
+
+/**
+ * 実体種別 — そのエントリが「人物・生命体」なのか、それ以外（概念・理論・組織・
+ * 装置など）なのかを明示するラベル。人名・生命体ではない項目では、そのことを
+ * 隠さず表示するために使う。科学用語大全（第1〜5部・30章）では各エントリを
+ * 「分野」とし、説明文中の個々の用語は【理論】【概念】などの行ラベルで細分する。
+ */
+export type EntityType =
+  | "人物"
+  | "生命体"
+  | "種族"
+  | "組織"
+  | "場所"
+  | "概念"
+  | "理論"
+  | "方程式・法則"
+  | "機構・効果"
+  | "現象・構造"
+  | "観測・実験"
+  | "装置・施設"
+  | "組織・計画"
+  | "方法・指標"
+  | "分野"
 
 export interface SourceLink {
   url: string
@@ -29,4 +52,6 @@ export interface WikiEntry {
   image?: string
   sourceLinks?: SourceLink[]
   leaders?: LeaderEntry[]
+  /** 実体種別ラベル（人物 / 生命体 / 理論 / 概念 / 分野 …）。未設定なら従来どおり。 */
+  entityType?: EntityType
 }
