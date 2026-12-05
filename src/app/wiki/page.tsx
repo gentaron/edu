@@ -14,6 +14,8 @@ import {
   ChevronRight,
   ArrowLeft,
   Download,
+  Atom,
+  Newspaper,
 } from "lucide-react"
 import { ALL_ENTRIES } from "@/domains/wiki/wiki.data"
 import type { WikiEntry } from "@/types/wiki"
@@ -24,7 +26,7 @@ import { CharacterDirectory, Mini, type DirectoryRow } from "./_components/chara
 import { type Lang, tl, tlTier } from "@/lib/lang"
 import { useLang } from "@/lib/use-lang"
 
-type Category = "キャラクター" | "用語" | "組織" | "地理" | "技術" | "歴史"
+type Category = "キャラクター" | "用語" | "組織" | "地理" | "技術" | "歴史" | "科学"
 
 const CATEGORIES: {
   key: Category
@@ -45,6 +47,7 @@ const CATEGORIES: {
   { key: "技術", label: "技術", labelEn: "Technology", icon: Sparkles, color: "text-cyan-400" },
   { key: "用語", label: "用語", labelEn: "Terms", icon: BookOpen, color: "text-pink-400" },
   { key: "歴史", label: "歴史", labelEn: "History", icon: Scroll, color: "text-orange-400" },
+  { key: "科学", label: "科学", labelEn: "Science", icon: Atom, color: "text-violet-400" },
 ]
 
 const BORDER_COLORS: Record<Category, string> = {
@@ -54,6 +57,7 @@ const BORDER_COLORS: Record<Category, string> = {
   技術: "border-l-cyan-400",
   用語: "border-l-pink-400",
   歴史: "border-l-orange-400",
+  科学: "border-l-violet-400",
 }
 
 /** Registry characters without a hand-written entry (one page per person, names from edutext). */
@@ -193,8 +197,8 @@ function WikiPage() {
         <p className="text-xs text-edu-muted mb-6">
           {ALL_ENTRIES.length} {tl("件", "entries", lang)} —{" "}
           {tl(
-            "キャラクター・組織・地理・技術・用語・歴史",
-            "Characters · Organizations · Geography · Technology · Terms · History",
+            "キャラクター・組織・地理・技術・用語・歴史・科学",
+            "Characters · Organizations · Geography · Technology · Terms · History · Science",
             lang
           )}
         </p>
@@ -221,6 +225,21 @@ function WikiPage() {
           <Link href="/wiki/analytics" className="relative block overflow-hidden rounded-2xl border border-cyan-300/20 bg-gradient-to-br from-cyan-400/10 via-sky-500/5 to-violet-500/10 p-4 mb-5 hover:border-cyan-300/50">
             <span className="text-sm font-bold text-edu-text">{tl("人口分析スタジオ", "Population analytics studio", lang)}</span>
             <p className="text-xs text-edu-muted mt-1">{tl("分布・偏差・相関・地域比較・格差を多角的に", "Distributions, deviations, correlations, regional comparison and inequality", lang)}</p>
+          </Link>
+        )}
+        {!isSearching && !showCategory && (
+          <Link href="/blog" className="relative block overflow-hidden rounded-2xl border border-violet-300/20 bg-gradient-to-br from-violet-400/10 via-indigo-500/5 to-sky-400/10 p-4 mb-5 hover:border-violet-300/50">
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-edu-text">
+              <Newspaper className="w-4 h-4 text-violet-300" />
+              {tl("Genesis Vault 科学ブログ", "Genesis Vault Science Blog", lang)}
+            </span>
+            <p className="text-xs text-edu-muted mt-1">
+              {tl(
+                "「エウレカと未来を見る」— 科学・物理学・先端テクノロジー専門用語大全を、ミナ・エウレカが未来志向で読み解く",
+                "“Seeing the future with Eureka” — Mina Eureka reads the science, physics and frontier-tech glossary toward the future",
+                lang
+              )}
+            </p>
           </Link>
         )}
         {/* Search results */}
@@ -306,6 +325,15 @@ function WikiPage() {
                 {tl("件", " entries", lang)}
               </span>
             </div>
+            {categoryParam === "科学" && (
+              <p className="mb-4 text-xs text-edu-muted leading-relaxed">
+                {tl(
+                  "科学・物理学・先端テクノロジー専門用語大全（第1〜5部・30章）。各章は実体種別「分野」であり、人物・生命体ではない概念・理論・装置の集覧です。個々の用語には【理論】【概念】【方程式・法則】などのラベルが付いています。",
+                  "The science, physics and frontier-tech glossary (Parts I–V, 30 chapters). Each chapter is a field entry — a collection of concepts, theories and instruments that are not persons or life forms. Individual terms carry labels such as 【Theory】 and 【Concept】.",
+                  lang
+                )}
+              </p>
+            )}
             {categoryEntries.length === 0 ? (
               <p className="text-xs text-edu-muted text-center py-12">
                 {tl("該当するエントリがありません", "No matching entries found", lang)}
