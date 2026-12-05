@@ -5,6 +5,14 @@ import Link from "next/link"
 import { tl, type Lang } from "@/lib/lang"
 import { characterKey, fetchCharacterJSON } from "../../_components/character-search"
 import type { Portrait } from "../../_components/portrait-design"
+import {
+  birthdayKeyLabel,
+  genderKeyLabel,
+  profileFor,
+  profileSourceLabel,
+  type CharacterProfile,
+} from "@/domains/wiki/character-profile"
+import { indexFromWealth } from "@/app/wiki/state/wealth-scale.mjs"
 
 interface Axis { h: number; w: number; a: number }
 export interface RegistryPerson { id: string; name: string; nameEn: string; formal: string; formalEn: string; region: string; regionEn: string; role: string; roleEn: string; identity: string; identityEn: string; status: string }
@@ -14,6 +22,7 @@ export interface Member {
   portrait?: Portrait
   nickname: string
   nicknameEn: string
+  profile?: CharacterProfile
   state: (Axis & { assets: number; debt: number; care: number; pressure: number; opportunity: number; triad: number; triadField: number[] }) | null
   percentile: Axis | null
 }
@@ -51,13 +60,52 @@ export function useCharacterDetail(id: string): DetailResult {
   return result
 }
 
-export const wealthIndex = (w: number) => 0.5 + Math.atan(w / 5) / Math.PI
-const money = (n: number) => Math.round(n * 10_000_000).toLocaleString()
+// Bounded inverse of the shared wealth scale — matches wealth-scale.mjs exactly.
+const wealthIndex = (w: number) => indexFromWealth(w)
+
+/** Compact, language-aware money display of a basket count (1 basket = 10M n). */
+const money = (n: number, lang: Lang): string => {
+  const v = Math.round(n * 10_000_000)
+  const a = Math.abs(v), s = v < 0 ? "-" : ""
+  if (lang === "ja") {
+    if (a >= 1e12) return `${s}${(a / 1e12).toFixed(2)}兆 n`
+    if (a >= 1e8) return `${s}${Math.round(a / 1e8).toLocaleString()}億 n`
+    if (a >= 1e4) return `${s}${Math.round(a / 1e4).toLocaleString()}万 n`
+    return `${s}${a.toLocaleString()} n`
+  }
+  if (a >= 1e9) return `${s}${(a / 1e9).toFixed(2)}B n`
+  if (a >= 1e6) return `${s}${(a / 1e6).toFixed(2)}M n`
+  return `${s}${a.toLocaleString()} n`
+}
 const AXES = [
   { key: "h" as const, ja: "健康・バイオ", en: "Health / bio", from: "#22d3ee", to: "#38bdf8" },
   { key: "w" as const, ja: "資産指数", en: "Wealth index", from: "#fbbf24", to: "#f97316" },
   { key: "a" as const, ja: "権威・名声", en: "Authority / reputation", from: "#c084fc", to: "#818cf8" },
 ]
+
+/** 性別・誕生日チップ（API に profile が無い場合（旧スナップショット）は ID から導出）。 */
+function ProfileChips({ member, lang }: { member: Member; lang: Lang }) {
+  const p = member.person
+  const profile = member.profile ?? profileFor(p.id, p.identity, p.identityEn)
+  const gender = genderKeyLabel(profile.gender, lang)
+  const birthday = birthdayKeyLabel(profile, lang)
+  const birthYear = profile.birthEra ? (lang === "ja" ? `${profile.birthEra}生` : `b. ${profile.birthEra}`) : null
+  const source = profileSourceLabel(profile.source, lang)
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-2">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] text-edu-text">
+        <span className="text-edu-muted">{tl("性別", "Gender", lang)}</span>
+        <span className="font-medium">{gender}</span>
+      </span>
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] text-edu-text tabular-nums">
+        <span className="text-edu-muted">{tl("誕生日", "Birthday", lang)}</span>
+        <span className="font-medium">{birthday}</span>
+        {birthYear && <span className="text-cyan-300">{birthYear}</span>}
+      </span>
+      <span className="rounded-full border border-white/5 bg-transparent px-2 py-0.5 text-[9px] text-edu-muted">{source}</span>
+    </div>
+  )
+}
 
 function AxisBar({ label, value, median, percentile, from, to, lang, delay }: { label: string; value: number; median: number; percentile: number; from: string; to: string; lang: Lang; delay: number }) {
   const [shown, setShown] = useState(0)
@@ -132,6 +180,7 @@ export function CharacterStatePanel({ result, lang }: { result: DetailResult; la
           <div key={m.person.id}>
             {m.person.status !== "current" && <p className="mb-3 rounded-xl border border-amber-300/20 p-2 text-xs text-edu-muted">{tl("仮定モデル値：E528での存命・所属は原典未確認（Wiki独自人物を含む）。現代環境に置いた場合の推定であり、公式設定値ではありません。", "Conditional model: E528 status or source identity is unconfirmed. Values assume today’s environment; not canon facts.", lang)}</p>}
             {d.people.length > 1 && <p className="mb-3 text-sm font-medium text-edu-text">{lang === "en" ? m.person.formalEn : m.person.formal} <span className="text-xs text-edu-muted">{m.person.id}</span></p>}
+            <ProfileChips member={m} lang={lang} />
             {m.state && m.percentile ? (
               <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_220px]">
                 <div className="space-y-5">
@@ -142,8 +191,8 @@ export function CharacterStatePanel({ result, lang }: { result: DetailResult; la
                       percentile={m.percentile![ax.key]} from={ax.from} to={ax.to} />
                   ))}
                   <dl className="grid grid-cols-3 gap-2 pt-1">
-                    {[[tl("純資産", "Net wealth", lang), money(m.state.w)], [tl("総資産", "Assets", lang), money(m.state.assets)], [tl("負債", "Debt", lang), money(m.state.debt)]].map(([k, v]) => (
-                      <div key={k} className="rounded-2xl border border-white/5 bg-black/20 p-3"><dt className="text-[10px] text-edu-muted">{k}</dt><dd className="mt-1 truncate text-sm tabular-nums text-edu-text">{v} n</dd></div>
+                    {[[tl("純資産", "Net wealth", lang), money(m.state.w, lang)], [tl("総資産", "Assets", lang), money(m.state.assets, lang)], [tl("負債", "Debt", lang), money(m.state.debt, lang)]].map(([k, v]) => (
+                      <div key={k} className="rounded-2xl border border-white/5 bg-black/20 p-3"><dt className="text-[10px] text-edu-muted">{k}</dt><dd className="mt-1 truncate text-sm tabular-nums text-edu-text">{v}</dd></div>
                     ))}
                   </dl>
                   <div className="rounded-2xl border border-white/5 bg-black/20 p-3 text-[11px]">
