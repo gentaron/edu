@@ -14,6 +14,12 @@ import { RevealSection } from "@/platform/reveal-section"
 import { PageHeader } from "@/platform/page-header"
 import { type Lang, tl, tlCategory, tlTier } from "@/lib/lang"
 import { useLang } from "@/lib/use-lang"
+import {
+  birthdayKeyLabel,
+  genderKeyLabel,
+  profileFor,
+  profileSourceLabel,
+} from "@/domains/wiki/character-profile"
 
 export default function WikiEntryPage() {
   const params = useParams<{ id: string }>()
@@ -64,7 +70,21 @@ export default function WikiEntryPage() {
     const m = detail.data.people[0]
     const p = m.person
     const en = lang === "en"
-    const facts = [[tl("正式名", "Full name", lang), en ? p.formalEn : p.formal], [tl("愛称・呼び名", "Nickname", lang), en ? m.nicknameEn : m.nickname], [tl("居住・所属", "Region", lang), en ? p.regionEn : p.region], [tl("役割", "Role", lang), en ? p.roleEn : p.role], [tl("人物像", "Identity", lang), en ? p.identityEn : p.identity]].filter(([, v]) => v)
+    // 性別・生年月日: canonical/ledger values, with registry-assigned fallbacks derived from the ID.
+    const profile = m.profile ?? profileFor(p.id, p.identity, p.identityEn)
+    const genderText = genderKeyLabel(profile.gender, lang)
+    const genderNote = profile.gender !== "unknown" && profile.source !== "canon" ? `（${profileSourceLabel(profile.source, lang)}）` : ""
+    const birthdayText = birthdayKeyLabel(profile, lang)
+    const birthYear = profile.birthEra ? (en ? ` · b. ${profile.birthEra}` : ` · ${profile.birthEra}生`) : ""
+    const facts = [
+      [tl("性別", "Gender", lang), genderText + genderNote],
+      [tl("生年月日", "Birthday", lang), birthdayText + birthYear],
+      [tl("正式名", "Full name", lang), en ? p.formalEn : p.formal],
+      [tl("愛称・呼び名", "Nickname", lang), en ? m.nicknameEn : m.nickname],
+      [tl("居住・所属", "Region", lang), en ? p.regionEn : p.region],
+      [tl("役割", "Role", lang), en ? p.roleEn : p.role],
+      [tl("人物像", "Identity", lang), en ? p.identityEn : p.identity],
+    ].filter(([, v]) => v)
     return (
       <div className="min-h-screen bg-edu-bg">
         <PageHeader icon={<User className="w-5 h-5" />} title={en ? p.nameEn || p.name : p.name} subtitle={en ? p.name : p.nameEn} wikiHref="/wiki" extra={undefined} />
@@ -87,7 +107,7 @@ export default function WikiEntryPage() {
               </div>
             )}
             <CharacterLinks result={detail} lang={lang} />
-            <p className="mb-6 text-[10px] text-edu-muted">{tl("姓名・愛称の出典", "Names from", lang)}: {detail.data.source}</p>
+            <p className="mb-6 text-[10px] text-edu-muted">{tl("姓名・愛称の出典", "Names from", lang)}: {tl("EDU Text 正典台帳", "EDU Text canon registry", lang)}</p>
             <Link href="/wiki?category=キャラクター" className="text-sm text-edu-muted hover:text-edu-accent inline-flex items-center gap-1">
               <ArrowLeft className="w-4 h-4" /> {tl("キャラクター一覧へ", "All characters", lang)}
             </Link>
@@ -321,7 +341,7 @@ export default function WikiEntryPage() {
           <RevealSection delay={400}>
             <div className="mb-8">
               <h2 className="text-[11px] text-edu-muted mb-4 uppercase tracking-widest flex items-center gap-2">
-                <Sparkles className="w-3 h-3 text-edu-accent/60" />
+                <Sparkles className="w-3.5 h-3.5 text-edu-accent/60" />
                 {tl("関連エントリ", "Related Entries", lang)}
                 {aiRelatedIds && !aiLoading && (
                   <span className="text-[9px] text-edu-accent/40 normal-case tracking-normal">
