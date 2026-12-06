@@ -36,6 +36,7 @@ const ENTITY_TYPE_EN: Record<string, string> = {
   "装置・施設": "Instrument · Facility",
   "組織・計画": "Organization · Program",
   "方法・指標": "Method · Metric",
+  材料: "Material",
   分野: "Field",
 }
 
