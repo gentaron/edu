@@ -308,6 +308,35 @@ export default function WikiEntryPage() {
             </div>
           </RevealSection>
 
+          {/* Curated related terms (相互接続) */}
+          {entry.related && entry.related.length > 0 && (
+            <RevealSection delay={330}>
+              <div className="edu-card p-6 sm:p-8 mb-8">
+                <h2 className="text-[11px] text-edu-muted mb-5 uppercase tracking-widest flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-edu-accent/60" />
+                  {tl("関連項目", "Related Terms", lang)}
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {(entry.related
+                    .map((rid) => ALL_ENTRIES.find((e) => e.id === rid))
+                    .filter(Boolean) as typeof ALL_ENTRIES)
+                    .map((rel) => (
+                      <Link
+                        key={rel.id}
+                        href={`/wiki/${encodeURIComponent(rel.id)}`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-edu-border bg-edu-surface/50 px-3 py-1.5 text-xs text-edu-text-dim transition-all hover:border-edu-accent/60 hover:text-edu-accent"
+                      >
+                        <span className="text-[9px] text-edu-muted">
+                          {rel.entityType ? tlEntityType(rel.entityType, lang) : ""}
+                        </span>
+                        <span>{lang === "en" && rel.nameEn ? rel.nameEn : rel.name}</span>
+                      </Link>
+                    ))}
+                </div>
+              </div>
+            </RevealSection>
+          )}
+
           {/* Story links */}
           {(() => {
             const stories = getStoriesForEntry(entry.id)

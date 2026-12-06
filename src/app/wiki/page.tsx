@@ -15,7 +15,6 @@ import {
   ArrowLeft,
   Download,
   Atom,
-  Newspaper,
 } from "lucide-react"
 import { ALL_ENTRIES } from "@/domains/wiki/wiki.data"
 import type { WikiEntry } from "@/types/wiki"
@@ -227,21 +226,6 @@ function WikiPage() {
             <p className="text-xs text-edu-muted mt-1">{tl("分布・偏差・相関・地域比較・格差を多角的に", "Distributions, deviations, correlations, regional comparison and inequality", lang)}</p>
           </Link>
         )}
-        {!isSearching && !showCategory && (
-          <Link href="/blog" className="relative block overflow-hidden rounded-2xl border border-violet-300/20 bg-gradient-to-br from-violet-400/10 via-indigo-500/5 to-sky-400/10 p-4 mb-5 hover:border-violet-300/50">
-            <span className="inline-flex items-center gap-2 text-sm font-bold text-edu-text">
-              <Newspaper className="w-4 h-4 text-violet-300" />
-              {tl("Genesis Vault 科学ブログ", "Genesis Vault Science Blog", lang)}
-            </span>
-            <p className="text-xs text-edu-muted mt-1">
-              {tl(
-                "「エウレカと未来を見る」— 科学・物理学・先端テクノロジー専門用語大全を、ミナ・エウレカが未来志向で読み解く",
-                "“Seeing the future with Eureka” — Mina Eureka reads the science, physics and frontier-tech glossary toward the future",
-                lang
-              )}
-            </p>
-          </Link>
-        )}
         {/* Search results */}
         {isSearching ? (
           <div>
@@ -328,8 +312,8 @@ function WikiPage() {
             {categoryParam === "科学" && (
               <p className="mb-4 text-xs text-edu-muted leading-relaxed">
                 {tl(
-                  "科学・物理学・先端テクノロジー専門用語大全（第1〜5部・30章）。各章は実体種別「分野」であり、人物・生命体ではない概念・理論・装置の集覧です。個々の用語には【理論】【概念】【方程式・法則】などのラベルが付いています。",
-                  "The science, physics and frontier-tech glossary (Parts I–V, 30 chapters). Each chapter is a field entry — a collection of concepts, theories and instruments that are not persons or life forms. Individual terms carry labels such as 【Theory】 and 【Concept】.",
+                  "Genesis Vault 科学・物理学・先端テクノロジー専門用語大全。宇宙論・量子重力・超弦理論・量子計算・素粒子・物性・核融合・数学・AI・バイオ・神経科学など30分野の用語を、1用語＝1エントリで個別に収録。すべての用語は人物・生命体ではなく概念・理論・装置などであり、実体種別ラベル付き。説明文内の用語名と「関連項目」リストで用語同士が相互接続されています。",
+                  "The Genesis Vault science, physics and frontier-tech glossary. Terms across 30 fields — cosmology, quantum gravity, superstrings, quantum computing, particle physics, condensed matter, fusion, mathematics, AI, bio, neuroscience and more — are recorded one term per entry. None is a person or life form: each carries an entity-type label, and terms are interconnected through inline links and the Related Terms list.",
                   lang
                 )}
               </p>
