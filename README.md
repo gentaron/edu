@@ -1,22 +1,16 @@
-<div align="center">
+# Eternal Dominion Universe 世界設定資料
 
-# EDU — Eternal Dominion Universe
+## 対象
+
+E16連星系を舞台とする創作作品の資料、閲覧画面、データ管理の実装を収録します。
 
 **E16 連星系を舞台とするオリジナル SF ユニバース · 技術と物語の深い統合**
 
 [English](#english) · [日本語](#日本語)
 
-</div>
 
 [![CI](https://github.com/gentaron/edu/actions/workflows/ci.yml/badge.svg)](https://github.com/gentaron/edu/actions)
-[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com)
-[![Rust](https://img.shields.io/badge/Rust-no__std-CE422B?style=flat-square&logo=rust)](https://www.rust-lang.org)
-[![Lean 4](https://img.shields.io/badge/Lean_4-Formal_Verification-2D6B4E?style=flat-square)]()
-[![Tests](https://img.shields.io/badge/Tests-908_%2B_161_Rust-22C55E?style=flat-square)]()
-[![Coverage](https://img.shields.io/badge/Coverage-91.72%25-4CAF50?style=flat-square)]()
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)]()
+
 
 ---
 
@@ -29,14 +23,12 @@
 ### Quick Start
 
 ```bash
-git clone https://github.com/gentaron/edu.git && cd edu
 bun install
 bun dev            # http://localhost:3000
 bun run build      # production build
 bun test           # 908 TS tests + 161 Rust tests
 bun run lint       # eslint --max-warnings=0
 ```
-
 > **Runtime**: Bun · **Framework**: Next.js 16 App Router · **Deploy**: Netlify · **Node**: >= 22
 
 ### Features
@@ -140,7 +132,6 @@ EDU は TCP/IP に着想を得た **7 層アーキテクチャ** を採用して
 │  L1 Physical       Raw Data (.data.ts, as const)    │
 └─────────────────────────────────────────────────────┘
 ```
-
 ## Project Structure
 
 ```
@@ -170,7 +161,6 @@ edu/
 ├── prisma/                       # PostgreSQL schema & migrations
 └── public/                       # Static assets & WASM builds
 ```
-
 ## Repository Network
 
 EDU ユニバースは 11 のクロスリンクされたサイトで構成されている。メインアプリケーションは **34 のページルート** と **5 つの API ルート** を持つ。
@@ -193,11 +183,11 @@ EDU ユニバースは 11 のクロスリンクされたサイトで構成され
 
 | Repo                                                    | 役割                         |
 | ------------------------------------------------------- | ---------------------------- |
-| [gentaron/edu](https://github.com/gentaron/edu)         | Main application (this repo) |
-| [gentaron/edutext](https://github.com/gentaron/edutext) | Story texts (JP/EN)          |
-| [gentaron/image](https://github.com/gentaron/image)     | Character artwork            |
-| [gentaron/edunft](https://github.com/gentaron/edunft)   | NFT card metadata            |
-| [gentaron/edu-agi](https://github.com/gentaron/edu-agi) | AGENTS.md management         |
+| [edu](https://github.com/gentaron/edu)         | Main application (this repo) |
+| [edutext](https://github.com/gentaron/edutext) | Story texts (JP/EN)          |
+| [image](https://github.com/gentaron/image)     | Character artwork            |
+| [edunft](https://github.com/gentaron/edunft)   | NFT card metadata            |
+| [edu-agi](https://github.com/gentaron/edu-agi) | AGENTS.md management         |
 
 ## Development
 
@@ -228,7 +218,6 @@ cd crates && cargo clippy -- -D warnings # Zero warnings
 cd lean && lake build                    # Build proofs
 cd lean && lake exe balance_gate         # Balance verification
 ```
-
 ### Quality Standards
 
 - TypeScript strict mode with `noUncheckedIndexedAccess`
@@ -239,8 +228,8 @@ cd lean && lake exe balance_gate         # Balance verification
 ### Contributing
 
 - **Wiki**: Edit data files in `src/domains/wiki/` (characters, organizations, geography, technology, terms, history)
-- **Stories**: Add JP/EN `.txt` to [gentaron/edutext](https://github.com/gentaron/edutext), register in `src/domains/stories/stories.meta.ts`
-- **Artwork**: Push PNG to [gentaron/image](https://github.com/gentaron/image) (400x400px+, PascalCase naming)
+- **Stories**: Add JP/EN `.txt` to [edutext](https://github.com/gentaron/edutext), register in `src/domains/stories/stories.meta.ts`
+- **Artwork**: Push PNG to [image](https://github.com/gentaron/image) (400x400px+, PascalCase naming)
 - **Cards**: Add `.apo` files to `cards/c/`, `cards/r/`, or `cards/sr/`, then run golden tests
 - **Proofs**: Add Lean 4 modules in `proofs/lean/Apolon/`
 
@@ -248,15 +237,15 @@ cd lean && lake exe balance_gate         # Balance verification
 
 [MIT](LICENSE)
 
-<!-- ecosystem:begin (自動生成: gentaron/infocollect の ecosystem/registry.json から。手で直さない) -->
+<!-- ecosystem:begin -->
 
 ## つながり
 
 gentaron のリポジトリ群のうち **EDU 宇宙** の一つ。EDU — E16 連星系を舞台とするオリジナル SF ユニバースの本体サイト。
 
 - **受け取る**: [edutext](https://github.com/gentaron/edutext)（EDU の原典）、[image](https://github.com/gentaron/image)（キャラクターアート）
-- **同じ島**: [eurekaspace](https://github.com/gentaron/eurekaspace)、[irisworlds](https://github.com/gentaron/irisworlds)、[laylaland](https://github.com/gentaron/laylaland)、[edunft](https://github.com/gentaron/edunft)、[gamemina](https://github.com/gentaron/gamemina)
+- **同じ島**: [eurekaspace](https://github.com/gentaron/eurekaspace)、[irisworlds](https://github.com/gentaron/irisworlds)、[laylaland](https://github.com/gentaron/laylaland)、[edunft](https://github.com/gentaron/edunft)、[gamemina](https://github.com/gentaron/symphony-of-stars-game)
 
-全体の地図 → [ecosystem](https://github.com/gentaron/infocollect/blob/HEAD/ecosystem/README.md)
+全体の地図 → [ecosystem](https://github.com/gentaron/technical-source-index/blob/HEAD/ecosystem/README.md)
 
 <!-- ecosystem:end -->
