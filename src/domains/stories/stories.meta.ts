@@ -464,7 +464,7 @@ export const ENTRY_IMAGE_MAP: Record<string, string> = {
   Diana: IMG("Diana.png"),
   "Kate Claudia": IMG("KateClaudia.png"),
   "Lily Steiner": IMG("LillieSteiner.png"),
-  "レイラ・ヴィレル・ノヴァ": "/images/layla-virel-nova.webp",
+  "レイラ・ヴィレル・ノヴァ": "https://raw.githubusercontent.com/gentaron/image/main/LaylaVirelNova.png",
   "カステリア・グレンヴェルト": IMG("CasteriaGrenvelt.png"),
   "シトラ・セレス": IMG("SitraCeles.png"),
   ミュー: IMG("Myu.png"),

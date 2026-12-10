@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest"
 import { ALL_ENTRIES } from "@/domains/wiki/wiki.data"
 import identity from "@/app/wiki/state/identity.json"
-import { drawPortrait, presentationFor } from "@/app/wiki/_components/portrait-design"
-import { pages, pageOf, ownerOf, membersOf, roster, stateOf, portraitFor, portraitPresentation, mentionsIn, links } from "./graph"
+import { IMAGE_ROOT, portraitPath } from "@/app/wiki/_components/portrait-design"
+import { pages, pageOf, ownerOf, membersOf, roster, stateOf, portraitFor, mentionsIn, links } from "./graph"
 
 const norm = (s: string) => s.replace(/[\s・·\-‐－=＝_（）()／/「」"'.,，、]/g, "").toLowerCase()
 
@@ -28,13 +28,13 @@ describe("character identity graph", () => {
       expect([state!.h, state!.w, state!.a].every(Number.isFinite), p.id).toBe(true)
     }
   })
-  it("generates a stable unique portrait for every character", () => {
-    const faces = roster.map(p => drawPortrait(p.id, portraitPresentation(p.id)))
-    expect(new Set(faces).size).toBe(roster.length)
-    expect(roster.every(p => portraitFor(p.id).fallback.endsWith(".svg"))).toBe(true)
-    expect(drawPortrait("C281", "masculine")).toBe(drawPortrait("C281", "masculine"))
-    expect(presentationFor("Transgender woman")).toBe("feminine")
-    expect(presentationFor("Pansexual")).toBe("unspecified")
+  it("uses a unique image repository fallback for every character", () => {
+    const portraits = roster.map((p) => portraitFor(p.id))
+    expect(new Set(portraits.map(({ fallback }) => fallback)).size).toBe(roster.length)
+    expect(portraits.every(({ src, fallback }) => src.startsWith(IMAGE_ROOT) && fallback.startsWith(IMAGE_ROOT))).toBe(true)
+    expect(portraitFor("C001").src).toBe(IMAGE_ROOT + "LaylaVirelNova.png")
+    expect(portraitFor("C113").src).toBe(IMAGE_ROOT + "pfp/illustrated-v1/C113.webp")
+    expect(portraitFor("C281").src).toBe(portraitPath("C281"))
   })
   it("resolves verified existing portraits by stable identity without changing fallbacks", () => {
     const expected = {
