@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Search, Users, Crown, Star, Sparkles, Scroll, BookOpen, ChevronRight, ArrowLeft } from "lucide-react";
+import { Search, Users, Crown, Star, Sparkles, Atom, Scroll, BookOpen, ChevronRight, ArrowLeft } from "lucide-react";
 import { ALL_ENTRIES } from "@/domains/wiki/wiki.data";
 import { type Lang, tl, tlTier } from "@/lib/lang";
 import { LangToggle } from "@/lib/lang-toggle";
 import { useLang } from "@/lib/use-lang";
 
-type Category = "キャラクター" | "用語" | "組織" | "地理" | "技術" | "歴史";
+import type { Category } from "@/types";
 
 const CATEGORIES: { key: Category; label: string; labelEn: string; icon: typeof Users; color: string }[] = [
   { key: "キャラクター", label: "キャラクター", labelEn: "Characters", icon: Users, color: "text-amber-400" },
@@ -15,6 +15,7 @@ const CATEGORIES: { key: Category; label: string; labelEn: string; icon: typeof 
   { key: "地理", label: "地理", labelEn: "Geography", icon: Star, color: "text-emerald-400" },
   { key: "技術", label: "技術", labelEn: "Technology", icon: Sparkles, color: "text-cyan-400" },
   { key: "用語", label: "用語", labelEn: "Terms", icon: BookOpen, color: "text-pink-400" },
+  { key: "科学", label: "科学", labelEn: "Science", icon: Atom, color: "text-teal-400" },
   { key: "歴史", label: "歴史", labelEn: "History", icon: Scroll, color: "text-orange-400" },
 ];
 
@@ -24,6 +25,7 @@ const BORDER_COLORS: Record<Category, string> = {
   地理: "border-l-emerald-400",
   技術: "border-l-cyan-400",
   用語: "border-l-pink-400",
+  科学: "border-l-teal-400",
   歴史: "border-l-orange-400",
 };
 
