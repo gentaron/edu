@@ -6,26 +6,18 @@ import type { Category } from "@/types";
 const ExportQuerySchema = z.object({
   format: z.enum(["pdf", "html", "markdown"]),
   category: z
-    .enum(["characters", "orgs", "geography", "tech", "terms", "history", "all"])
+    .enum(["characters", "orgs", "geography", "tech", "terms", "history", "science", "all"])
     .default("all"),
 });
 
-const CATEGORY_MAP: Record<string, Category> = {
+const CATEGORY_MAP: Record<Exclude<z.infer<typeof ExportQuerySchema>["category"], "all">, Category> = {
   characters: "キャラクター",
   orgs: "組織",
   geography: "地理",
   tech: "技術",
   terms: "用語",
   history: "歴史",
-};
-
-const CATEGORY_LABEL_EN: Record<Category, string> = {
-  キャラクター: "Characters",
-  組織: "Organizations",
-  地理: "Geography",
-  技術: "Technology",
-  用語: "Terms",
-  歴史: "History",
+  science: "科学",
 };
 
 /** GET /api/export?format=html&category=characters */
@@ -47,16 +39,14 @@ export async function GET(request: NextRequest) {
   let entries = [...ALL_ENTRIES];
   if (category !== "all") {
     const mapped = CATEGORY_MAP[category];
-    if (mapped) {
-      entries = entries.filter((entry) => entry.category === mapped);
-    }
+    entries = entries.filter((entry) => entry.category === mapped);
   }
 
   // Generate markdown content
   const title =
     category === "all"
       ? "E16百科事典 完全版"
-      : `E16百科事典 — ${CATEGORY_MAP[category] ?? category}`;
+      : `E16百科事典 — ${CATEGORY_MAP[category]}`;
   const markdown = generateWikiMarkdown(title, entries);
 
   if (format === "markdown") {
