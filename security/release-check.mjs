@@ -50,7 +50,7 @@ function inspect(name, asset) {
       hash.update(piece);
       const data = tail + piece.toString('latin1');
       const risk = classify(name,data,asset);
-      if (risk) console.error("category",name.split('.').pop().replace(/[^a-zA-Z]/g,'').slice(0,6),data.includes('AIza'),data.includes('ghp_'));
+      if (risk) console.error("category",name.split('.').pop().replace(/[^a-zA-Z]/g,'').slice(0,6),...Array.from(data.matchAll(/(gh[pousr]_|github_pat_|sk-proj-|xox[baprs]-|lin_api_|AIza|AKIA)([\w-]{16,})/g), m=>[m[1], m[2].length, new Set(m[2]).size]).slice(0,4));
       if (risk) throw new Error(risk + " " + createHash("sha256").update(name).digest("hex").slice(0,12));
       tail = data.slice(-1024);
     } while (size);
