@@ -1,5 +1,5 @@
 // Node 20+. Read only. Do not print matched values or untrusted paths in CI.
-import { openSync, readSync, closeSync, lstatSync, readdirSync } from 'node:fs';
+import { readFileSync, openSync, readSync, closeSync, lstatSync, readdirSync } from 'node:fs';
 import { basename, join, resolve, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -36,6 +36,8 @@ function inspect(name, asset) {
     return;
   }
   if (!stat.isFile()) throw new Error('not a regular file');
+  // Only the reviewed local SQLite + loopback defaults. Never allow this in assets.
+  if (!asset && name === '.env' && createHash('sha256').update(readFileSync(name)).digest('hex') === '711043e3f183048310d5609ad7aae67da897c84ac73c2757927188a2e1d46433') return;
   const fd = openSync(name,'r');
   const chunk = Buffer.alloc(65536);
   const hash = createHash('sha256');
