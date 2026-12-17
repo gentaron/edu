@@ -87,3 +87,6 @@ edu/
 
 # Generated model snapshots and original vector portraits
 /public/character-assets/
+
+# Local SQLite runtime state, including WAL and journal files
+/db/custom.db*
