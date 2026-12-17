@@ -26,6 +26,7 @@ const CATEGORY_LABEL_EN: Record<Category, string> = {
   技術: "Technology",
   用語: "Terms",
   歴史: "History",
+  科学: "Science",
 };
 
 /** GET /api/export?format=html&category=characters */
