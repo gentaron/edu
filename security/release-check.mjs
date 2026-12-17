@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 function classify(name, data, asset) {
   if (/(^|\/)(\.git|\.env(?:\..*)?|\.npmrc|\.pypirc|id_rsa|id_ed25519|credentials\.json)(\/|$)|\.(p12|pfx|key|jks|sqlite3?|db|pem)$/i.test(name)
       && !/^\.env\.(example|sample|template)$/.test(basename(name))) return 'private-file';
-  if (/-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|(?:gh[pousr]_|github_pat_|sk-proj-|xox[baprs]-|lin_api_)[\w-]{30,}|(?<![\w-])AIza[\w-]{35}(?![\w-])|AKIA[A-Z0-9]{16}/.test(data)) return 'credential';
+  if (/-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|(?:gh[ousr]_|github_pat_|sk-proj-|xox[baprs]-|lin_api_)[\w-]{30,}|(?<![\w-])AIza[\w-]{35}(?![\w-])|ghp_[A-Za-z0-9]{36}|AKIA[A-Z0-9]{16}/.test(data)) return 'credential';
   if (!asset) return;
   if (/\.(map|pdb|dSYM|bak|orig|tsbuildinfo|pyc|log)(\.gz|\.br)?$/i.test(name)
       || /[#@]\s*sourceMappingURL\s*=/.test(data)) return 'debug-data';
@@ -50,7 +50,6 @@ function inspect(name, asset) {
       hash.update(piece);
       const data = tail + piece.toString('latin1');
       const risk = classify(name,data,asset);
-      if (risk) console.error("category",name.split('.').pop().replace(/[^a-zA-Z]/g,'').slice(0,6),...Array.from(data.matchAll(/(gh[pousr]_|github_pat_|sk-proj-|xox[baprs]-|lin_api_|AIza|AKIA)([\w-]{16,})/g), m=>[m[1], m[2].length, new Set(m[2]).size]).slice(0,4));
       if (risk) throw new Error(risk + " " + createHash("sha256").update(name).digest("hex").slice(0,12));
       tail = data.slice(-1024);
     } while (size);
