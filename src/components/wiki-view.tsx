@@ -7,7 +7,7 @@ import { type Lang, tl, tlTier } from "@/lib/lang";
 import { LangToggle } from "@/lib/lang-toggle";
 import { useLang } from "@/lib/use-lang";
 
-type Category = "キャラクター" | "用語" | "組織" | "地理" | "技術" | "歴史";
+import type { Category } from "@/types";
 
 const CATEGORIES: { key: Category; label: string; labelEn: string; icon: typeof Users; color: string }[] = [
   { key: "キャラクター", label: "キャラクター", labelEn: "Characters", icon: Users, color: "text-amber-400" },
@@ -16,6 +16,7 @@ const CATEGORIES: { key: Category; label: string; labelEn: string; icon: typeof 
   { key: "技術", label: "技術", labelEn: "Technology", icon: Sparkles, color: "text-cyan-400" },
   { key: "用語", label: "用語", labelEn: "Terms", icon: BookOpen, color: "text-pink-400" },
   { key: "歴史", label: "歴史", labelEn: "History", icon: Scroll, color: "text-orange-400" },
+  { key: "科学", label: "科学", labelEn: "Science", icon: BookOpen, color: "text-cyan-400" },
 ];
 
 const BORDER_COLORS: Record<Category, string> = {
@@ -25,6 +26,7 @@ const BORDER_COLORS: Record<Category, string> = {
   技術: "border-l-cyan-400",
   用語: "border-l-pink-400",
   歴史: "border-l-orange-400",
+  科学: "border-l-cyan-400",
 };
 
 export default function WikiView({ lang: langProp, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
